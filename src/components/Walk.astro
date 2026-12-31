@@ -64,7 +64,7 @@ const { hero } = copy;
     let ready = new Map<number, ImageBitmap>(), busy = new Set<number>(), shown = -1, drawn = -1, fresh = false, last = 0, now = 0, goal = 0, moving = false;
 
     /** The two gate leaves: one picture on two doors, turned on their hinges in real perspective. */
-    let turn: WebGLUniformLocation | null, view: WebGLUniformLocation | null, lens: WebGLUniformLocation | null, side: WebGLUniformLocation | null, glow: WebGLUniformLocation | null, hung = false;
+    let turn: WebGLUniformLocation | null, view: WebGLUniformLocation | null, lens: WebGLUniformLocation | null, side: WebGLUniformLocation | null, glow: WebGLUniformLocation | null, hung = false, panel: ImageBitmap | undefined;
     function hang(picture: ImageBitmap) {
       const program = gl!.createProgram()!;
       for (const [type, code] of [[gl!.VERTEX_SHADER, `#version 300 es
@@ -94,22 +94,39 @@ const { hero } = copy;
       const fine = gl!.getExtension('EXT_texture_filter_anisotropic');
       if (fine) gl!.texParameterf(gl!.TEXTURE_2D, fine.TEXTURE_MAX_ANISOTROPY_EXT, 8);
       gl!.enable(gl!.BLEND); gl!.blendFunc(gl!.ONE, gl!.ONE_MINUS_SRC_ALPHA);
-      hung = true;
+      hung = true; front.style.visibility = '';
     }
+    /** How far the gate is open, as an angle */
+    const open = (t: number) => up((t - .2) / .64) * 94 * Math.PI / 180;
     function swing(e: Eye, t: number) {
       if (front.width !== canvas.width || front.height !== canvas.height) { front.width = canvas.width; front.height = canvas.height; gl!.viewport(0, 0, front.width, front.height); }
-      const a = up((t - .2) / .64) * 94 * Math.PI / 180;
+      const a = open(t);
       gl!.clear(gl!.COLOR_BUFFER_BIT);
       gl!.uniform2f(turn, Math.cos(a), Math.sin(a)); gl!.uniform4f(view, e.x, e.y, e.sx, e.sy); gl!.uniform2f(lens, e.s, e.s * e.a); gl!.uniform1f(glow, .8 * (1 - (1 - Math.max(0, t - .53) / .47) ** 2));
       for (const s of [1, -1]) { gl!.uniform1f(side, s); gl!.drawArraysInstanced(gl!.TRIANGLE_STRIP, 0, 4, 8); }
+    }
+    /** The same two leaves on the flat canvas, in upright strips, for when the device takes the 3D drawing away. */
+    function lean(e: Eye, t: number) {
+      const w = canvas.width, h = canvas.height, c = Math.cos(open(t)), n = Math.sin(open(t)), [wide, low, high] = LEAF, step = 3;
+      for (const s of [1, -1]) {
+        const at = (r: number) => (.5 + (s * (r * c - HINGE) - e.x) * e.s / (r * n - e.y) - e.sx) * w;
+        const to = (x: number) => { const q = (x / w - .5 + e.sx) / e.s; return Math.min(wide, Math.max(0, (q * e.y - s * HINGE - e.x) / (q * n - s * c))); };
+        const [from, end] = [at(0), at(wide)].sort((a, b) => a - b).map((x) => Math.round(Math.min(w, Math.max(0, x))));
+        for (let x = from; x < end; x += step) {
+          const x1 = Math.min(end, x + step), r0 = to(x), r1 = to(x1), k = e.s * e.a * h / ((r0 + r1) / 2 * n - e.y), y = (.5 - e.sy) * h;
+          const u = Math.min(r0, r1) / wide * panel!.width, v = Math.max(1, Math.abs(r1 - r0) / wide * panel!.width);
+          ctx.drawImage(panel!, Math.min(u, panel!.width - v), 0, v, panel!.height, x, y - (high - EYE) * k, x1 - x, (high - low) * k);
+        }
+      }
     }
     let picture: Promise<Blob> | undefined;
     const door = async () => {
       gl ??= front.getContext('webgl2', { antialias: false, depth: false });
       if (!gl) { sec.classList.remove('live'); return; }
-      hang(await createImageBitmap(await (picture ??= fetch(sec.dataset.leaf!.split(' ')[light || lite() || stand.matches ? 0 : 1]).then((r) => r.blob())), { premultiplyAlpha: 'premultiply' }));
+      panel = await createImageBitmap(await (picture ??= fetch(sec.dataset.leaf!.split(' ')[light || lite() || stand.matches ? 0 : 1]).then((r) => r.blob())), { premultiplyAlpha: 'premultiply' });
+      if (!gl.isContextLost()) hang(panel);
     };
-    front.addEventListener('webglcontextlost', (e) => { e.preventDefault(); hung = false; });
+    front.addEventListener('webglcontextlost', (e) => { e.preventDefault(); hung = false; front.style.visibility = 'hidden'; fresh = true; draw(); });
     front.addEventListener('webglcontextrestored', async () => { front.width = 0; await door(); fresh = true; draw(); });
 
     /** First and last, then halves, quarters and so on, so the walk works before everything has arrived. */
@@ -131,7 +148,7 @@ const { hero } = copy;
       size = choice.width; near = lite() ? 2 : size > (stand.matches ? 720 : 1536) ? 3 : 4;
       const mine = files = new Array(set.length);
       ready.forEach((b) => b.close()); ready = new Map(); busy = new Set(); shown = -1; drawn = -1;
-      if (!hung) await door();
+      if (!panel) await door();
       const queue = order(set.length);
       await Promise.all([0, 1, 2].map(async () => {
         for (let i = queue.shift(); i !== undefined && me === run; i = queue.shift()) {
@@ -198,7 +215,7 @@ const { hero } = copy;
     const inside = (shape: Path2D, rule: CanvasFillRule, run: () => void) => { ctx.save(); ctx.clip(shape, rule); run(); ctx.restore(); };
     function draw() {
       const f = now * (urls.length - 1);
-      if (!hung || Math.abs(f - drawn) < .001 && !fresh) return;
+      if (!panel || Math.abs(f - drawn) < .001 && !fresh) return;
       let lo = -1, hi = -1;
       for (const i of ready.keys()) { if (i <= f && i > lo) lo = i; if (i > f && (hi < 0 || i < hi)) hi = i; }
       if (lo < 0 && hi < 0) return;
@@ -214,7 +231,7 @@ const { hero } = copy;
         inside(all, 'evenodd', () => { soften(hi, next, k); ctx.clip(wall(eye(main), far)); put(hi, next); });
       }
       inside(wall(here), 'nonzero', () => { put(main, fit(main, here, FRONT)); if (k > .02) blend(() => put(hi, fit(hi, here, FRONT))); });
-      swing(here, f / (urls.length - 1));
+      if (hung) swing(here, f / (urls.length - 1)); else lean(here, f / (urls.length - 1));
       sec.classList.add('drawn');
       shown = main; drawn = f; fresh = false;
     }
