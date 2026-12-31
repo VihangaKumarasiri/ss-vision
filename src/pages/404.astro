@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Pic from '../components/Pic.astro';
+---
+<Base title="Page not found | SS Vision" description="This page does not exist." noindex>
+  <div class="dark box">
+    <Pic name="n_gate.jpg" alt="" sizes="100vw" eager />
+    <div class="wrap">
+      <h1>This gate leads nowhere</h1>
+      <p class="lede">The page has moved or never existed.</p>
+      <div class="acts"><a class="btn" href="/">Go to the home page</a><a class="btn line" href="/projects/">See projects</a></div>
+    </div>
+  </div>
+</Base>
+<style>
+  .box { position: relative; min-height: 100svh; display: flex; align-items: end; isolation: isolate; }
+  .box :global(img) { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; filter: brightness(.36); }
+  .wrap { padding-block: 120px calc(64px + var(--dock)); width: 100%; }
+  h1 { max-width: 9ch; }
+  .lede { margin-top: 16px; }
+</style>

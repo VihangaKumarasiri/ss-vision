@@ -1,0 +1,126 @@
+[
+  {
+    "slug": "gates",
+    "name": "Gates",
+    "image": "n_gate.jpg",
+    "alt": "A petal-pattern steel double gate between lit white pillars at dusk",
+    "summary": "Sliding and swing gates, made to the width of your entrance.",
+    "title": "Sliding and swing gates | SS Vision",
+    "intro": "A gate decides how a place meets the road. We make it to the exact width of your entrance, in a pattern that gives you as much privacy or as much view as you want.",
+    "points": [
+      {
+        "name": "Swing gates",
+        "text": "Two leaves that open inwards. They need clear, level space behind the gate."
+      },
+      {
+        "name": "Sliding gates",
+        "text": "One panel that runs along the wall. Good for a short or sloping driveway, if the wall beside the entrance is long enough."
+      },
+      {
+        "name": "Side gates",
+        "text": "A smaller gate for people on foot, in the same pattern as the main one."
+      }
+    ],
+    "measure": [
+      "Width between the two pillars",
+      "Height of the pillars",
+      "Length of clear wall on each side, for a sliding gate",
+      "Whether the driveway slopes up or down"
+    ],
+    "more": "n_lat.jpg",
+    "moreAlt": "Close view of a petal-pattern gate standing half open, with the lit house behind it"
+  },
+  {
+    "slug": "grills",
+    "name": "Window grills",
+    "image": "n_grill.jpg",
+    "alt": "A lit window at dusk behind a petal-pattern grill, with leaves below it",
+    "summary": "Security for the window, in a pattern you would choose anyway.",
+    "title": "Window grills | SS Vision",
+    "intro": "You look through a window grill every day, so the pattern matters as much as the strength. We make each one to the size of its window.",
+    "points": [
+      {
+        "name": "Inside or outside",
+        "text": "Outside the frame leaves the sill free. Inside keeps the front of the building plain."
+      },
+      {
+        "name": "Matching sets",
+        "text": "One pattern, resized for every window, so the whole front reads as one."
+      },
+      {
+        "name": "A way out",
+        "text": "Ask about a panel that opens from inside for a bedroom window."
+      }
+    ],
+    "measure": [
+      "Width and height of each window opening",
+      "How many windows you want covered",
+      "Which way the windows open",
+      "Whether the wall is brick, block or concrete"
+    ],
+    "more": "grill.jpg",
+    "moreAlt": "The same pattern seen from inside a room, with sun on the wall"
+  },
+  {
+    "slug": "railings",
+    "name": "Railings",
+    "image": "n_rail.jpg",
+    "alt": "Looking up at a balcony with a fine black railing under a timber ceiling",
+    "summary": "For staircases, balconies and boundary walls.",
+    "title": "Stair, balcony and boundary railings | SS Vision",
+    "intro": "A railing is the part of the staircase your hand remembers. We keep the uprights fine and close, and the handrail comfortable to hold.",
+    "points": [
+      {
+        "name": "Staircases",
+        "text": "Fixed to the steps or to the side of the stair, with a steel or timber handrail."
+      },
+      {
+        "name": "Balconies",
+        "text": "Uprights are harder for children to climb than level bars. We will talk through both with you."
+      },
+      {
+        "name": "Boundary walls",
+        "text": "Panels between pillars that let the breeze through and match the gate."
+      }
+    ],
+    "measure": [
+      "Length of each run",
+      "Number of steps, and the height of one step",
+      "Height you want from the floor to the handrail",
+      "What the railing will be fixed to"
+    ],
+    "more": "stairs.jpg",
+    "moreAlt": "A fine black stair railing with a timber handrail"
+  },
+  {
+    "slug": "roofing",
+    "name": "Roofing",
+    "image": "n_porch.jpg",
+    "alt": "A steel-framed car porch with timber battens beside a house at dusk",
+    "summary": "Steel frames for car porches, canopies and roofs.",
+    "title": "Car porches, canopies and roof frames | SS Vision",
+    "intro": "A car porch or canopy is a room made of shade. We make the steel frame, and size it to the span and to what it has to carry.",
+    "points": [
+      {
+        "name": "Car porches",
+        "text": "Freestanding on posts, or fixed to the house on one side."
+      },
+      {
+        "name": "Canopies",
+        "text": "Cover for a door, a window or a walkway."
+      },
+      {
+        "name": "Roof frames",
+        "text": "Steel trusses for an extension or a new roof."
+      }
+    ],
+    "measure": [
+      "Length and width of the area to cover",
+      "Height at the lowest point",
+      "What the roof covering will be",
+      "Where the rainwater should go"
+    ],
+    "more": "porch.jpg",
+    "moreAlt": "A car porch by day, throwing stripes of shadow across a white wall"
+  }
+]

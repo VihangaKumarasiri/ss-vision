@@ -1,0 +1,31 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Quote from '../components/Quote.astro';
+import MeasureGuide from '../components/MeasureGuide.astro';
+import Todo from '../components/Todo.astro';
+import { image, tel, whatsapp, showMarkers } from '../lib';
+import copy from '../content/home.json';
+import site from '../content/site.json';
+const og = await getImage({ src: image('n_gate.jpg'), format: 'jpg', width: 1200, height: 630, fit: 'cover' });
+const wa = whatsapp('Hello SS Vision, I would like a price. I am sending a photo of the place.');
+const ways = ([
+  ['Phone', site.phone, tel],
+  ['WhatsApp', site.whatsapp, wa],
+  ['Email', site.email, site.email && `mailto:${site.email}`],
+  ['Address', site.address, null],
+  ['Open', site.hours, null],
+] as [string, string | null, string | null][]).filter(([, v]) => v || showMarkers);
+---
+<Base title="Contact and prices | SS Vision" description="Send SS Vision a photo or drawing of your home or building project and ask for a price. The form sends straight from this page." image={og.src} quoteHref="#quote-form" plain>
+  <Quote {...copy.quote} level="h1">
+    {ways.length > 0 && <dl>{ways.map(([k, v, href]) => <div><dt>{k}</dt><dd>{v ? (href ? <a href={href}>{v}</a> : v) : <Todo>Needed</Todo>}</dd></div>)}</dl>}
+    <MeasureGuide />
+  </Quote>
+</Base>
+<style>
+  dl { margin-top: 32px; }
+  dl > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 12px; border-top: 1px solid rgb(255 255 255 / .22); }
+  dt { color: var(--haze); }
+  dd { text-align: right; }
+</style>

@@ -1,0 +1,14 @@
+{
+  "name": "Balcony railing",
+  "service": "railings",
+  "town": null,
+  "materials": null,
+  "summary": null,
+  "photos": [
+    {
+      "file": "n_rail.jpg",
+      "alt": "Fine upright balcony railing seen from below"
+    }
+  ],
+  "sample": true
+}

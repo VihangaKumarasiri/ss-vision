@@ -1,0 +1,190 @@
+---
+import { getImage } from 'astro:assets';
+import { image, whatsappBase } from '../lib';
+import { styles, colours, W, H, initial, drawGate, gateText, gateCode } from '../gate';
+
+const { eager = false } = Astro.props as { eager?: boolean };
+
+const pics: Record<string, { src: string; srcset: string }> = {};
+const thumbs: Record<string, string> = {};
+for (const s of styles) for (const c of colours) {
+  const src = image(`g_${s.id}_${c.id}.jpg`);
+  const big = await getImage({ src, format: 'webp', quality: 72, widths: [480, 760, 1040] });
+  pics[`${s.id}-${c.id}`] = { src: big.src, srcset: big.srcSet.attribute };
+  thumbs[`${s.id}-${c.id}`] = (await getImage({ src, format: 'webp', quality: 60, width: 260 })).src;
+}
+const first = pics[`${initial.style}-${initial.colour}`];
+const wa = whatsappBase && `${whatsappBase}?text=${encodeURIComponent(`Hello SS Vision, I would like a price for this gate: ${gateText(initial)}.`)}`;
+---
+<form class="tool" data-gate data-pics={JSON.stringify(pics)} data-thumbs={JSON.stringify(thumbs)} data-wa={whatsappBase} action="/contact/" method="get">
+  <figure class="photo">
+    <div class="frame">
+    <img src={first.src} srcset={first.srcset} sizes="(min-width: 1000px) 60vw, 100vw" width="1400" height="933" alt={`3D visual of a gate on a house: ${gateText(initial)}`} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" data-photo />
+    <p class="sum glass" aria-live="polite" data-sum>{gateText(initial)}</p>
+    </div>
+    <figcaption>3D visual. It shows pattern and colour. The drawing shows your size.</figcaption>
+  </figure>
+
+  <div class="panel">
+    <fieldset>
+      <legend>Pattern</legend>
+      <div class="styles">
+        {styles.map((s) => (
+          <label>
+            <input type="radio" name="style" value={s.id} checked={s.id === initial.style} />
+            <img src={thumbs[`${s.id}-${initial.colour}`]} alt="" width="260" height="173" loading="lazy" data-thumb={s.id} />
+            <span>{s.name}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Colour</legend>
+      <div class="colours">
+        {colours.map((c) => (
+          <label>
+            <input type="radio" name="colour" value={c.id} checked={c.id === initial.colour} />
+            <i style={`background:${c.hex}`}></i><span>{c.name}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <svg class="drawing" viewBox="0 0 900 380" role="img" aria-label={`Front view drawn to scale: ${gateText(initial)}`} data-drawing set:html={drawGate(initial)} />
+
+    <div class="sizes">
+      <label for="size-w">Width of the opening <output data-out="w">{W.start.toFixed(1)} m</output></label>
+      <input id="size-w" type="range" name="w" min={W.min} max={W.max} step={W.step} value={W.start} />
+      <label for="size-h">Height <output data-out="h">{H.start.toFixed(1)} m</output></label>
+      <input id="size-h" type="range" name="h" min={H.min} max={H.max} step={H.step} value={H.start} />
+    </div>
+
+    <div class="go">
+      <button class="btn" type="submit">Get a price for this gate</button>
+      {wa && <a class="btn line" href={wa} data-gate-wa>Send on WhatsApp</a>}
+    </div>
+    <input type="hidden" name="gate" value={gateCode(initial)} data-code />
+  </div>
+</form>
+
+<script>
+  import { drawGate, gateCode, gateText, initial, parseGate, type Gate } from '../gate';
+  import { still } from '../motion';
+
+  const form = document.querySelector<HTMLFormElement>('[data-gate]')!;
+  const $ = <T extends Element>(q: string) => form.querySelector<T>(q);
+  const pics = JSON.parse(form.dataset.pics!) as Record<string, { src: string; srcset: string }>;
+  const thumbs = JSON.parse(form.dataset.thumbs!) as Record<string, string>;
+  const photo = $<HTMLImageElement>('[data-photo]')!;
+  const radios = (n: string) => form.elements.namedItem(n) as RadioNodeList;
+  const range = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+  const tidy = (t: string) => t.replace(/(\d) m /g, '$1\u00a0m ');
+  let shown = `${initial.style}-${initial.colour}`;
+
+  const read = (): Gate => ({
+    style: radios('style').value,
+    colour: radios('colour').value,
+    width: Number(range('w').value),
+    height: Number(range('h').value),
+  });
+
+  /** The new picture opens from the middle over the old one. */
+  async function swap(key: string) {
+    const next = new Image();
+    next.sizes = photo.sizes; next.srcset = pics[key].srcset; next.src = pics[key].src; next.alt = ''; next.className = 'next';
+    try { await next.decode(); } catch { /* shown anyway */ }
+    if (key !== shown) return;
+    const settle = () => { if (key === shown) { photo.srcset = pics[key].srcset; photo.src = pics[key].src; } photo.decode().catch(() => {}).then(() => next.remove()); };
+    if (still) return settle();
+    photo.after(next);
+    next.addEventListener('animationend', settle, { once: true });
+  }
+
+  function render() {
+    const g = read(), text = gateText(g), key = `${g.style}-${g.colour}`;
+    if (key !== shown) {
+      shown = key;
+      swap(key);
+      form.querySelectorAll<HTMLImageElement>('[data-thumb]').forEach((t) => (t.src = thumbs[`${t.dataset.thumb}-${g.colour}`]));
+    }
+    photo.alt = `3D visual of a gate on a house: ${text}`;
+    const svg = $<SVGElement>('[data-drawing]')!;
+    svg.innerHTML = drawGate(g);
+    svg.setAttribute('aria-label', `Front view drawn to scale: ${text}`);
+    $('[data-out="w"]')!.textContent = `${g.width.toFixed(1)} m`;
+    $('[data-out="h"]')!.textContent = `${g.height.toFixed(1)} m`;
+    range('w').setAttribute('aria-valuetext', `${g.width.toFixed(1)} metres`);
+    range('h').setAttribute('aria-valuetext', `${g.height.toFixed(1)} metres`);
+    $<HTMLInputElement>('[data-code]')!.value = gateCode(g);
+    const wa = $<HTMLAnchorElement>('[data-gate-wa]');
+    if (wa) wa.href = `${form.dataset.wa}?text=${encodeURIComponent(`Hello SS Vision, I would like a price for this gate: ${text}.`)}`;
+    return { g, text };
+  }
+
+  const saved = parseGate(new URLSearchParams(location.search).get('gate'));
+  if (saved) {
+    radios('style').value = saved.style;
+    radios('colour').value = saved.colour;
+    range('w').value = String(saved.width);
+    range('h').value = String(saved.height);
+  }
+  $('[data-sum]')!.textContent = tidy(render().text);
+
+  form.addEventListener('input', () => { render(); });
+  // Announce and save the choice once the visitor settles on it, not on every slider step.
+  form.addEventListener('change', () => {
+    const { g, text } = render();
+    $('[data-sum]')!.textContent = tidy(text);
+    const url = new URL(location.href);
+    url.searchParams.set('gate', gateCode(g));
+    history.replaceState(null, '', url);
+  });
+  // With a quotation form on the same page, fill it in. Otherwise go to the contact page.
+  form.addEventListener('submit', (e) => {
+    const quote = document.querySelector('[data-quote]');
+    if (!quote) return;
+    e.preventDefault();
+    quote.dispatchEvent(new CustomEvent('gate', { detail: read() }));
+  });
+</script>
+
+<style>
+  .tool { display: grid; }
+  .frame { position: relative; overflow: hidden; aspect-ratio: 5 / 4; }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 48% 100%; }
+  .frame :global(.next) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 48% 100%; animation: leaf .8s var(--gate) both; }
+  @keyframes leaf { from { clip-path: inset(0 50%); } to { clip-path: inset(0 0); } }
+  .sum { --tint: .58; position: absolute !important; z-index: 2; left: 12px; right: 12px; bottom: 12px; padding: 12px 18px; border-radius: 18px; font-weight: 600; line-height: 1.35; max-width: none; }
+  figcaption { padding: 10px var(--pad) 0; font-size: .875rem; color: var(--soft); }
+  .panel { padding: 32px var(--pad) 0; display: grid; gap: 30px; align-content: start; min-width: 0; }
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 12px; font-weight: 600; }
+  .styles { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 12px; }
+  .colours { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .styles label, .colours label { position: relative; cursor: pointer; display: block; }
+  input[type='radio'] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .styles img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; object-position: 48% 88%; border-radius: 14px; outline: 2px solid transparent; outline-offset: 3px; transition: outline-color .25s; }
+  .styles span { display: block; padding-top: 9px; line-height: 1.3; }
+  label:has(:checked) span { font-weight: 600; }
+  .styles label:has(:checked) img { outline-color: var(--ink); }
+  .colours label { display: grid; justify-items: center; align-content: start; gap: 9px; min-height: 76px; text-align: center; font-size: .9375rem; line-height: 1.2; }
+  .colours i { width: 46px; height: 46px; border-radius: 50%; border: 1px solid #8a9298; outline: 2px solid transparent; outline-offset: 3px; transition: outline-color .25s; }
+  .colours label:has(:checked) i { outline-color: var(--ink); }
+  label:has(:focus-visible) { outline: 2px solid var(--bronze); outline-offset: 8px; border-radius: 6px; }
+  .drawing { width: 100%; height: auto; border-radius: 14px; }
+  .sizes { display: grid; }
+  .sizes label { display: flex; justify-content: space-between; font-weight: 600; }
+  output { font-variant-numeric: tabular-nums; }
+  input[type='range'] { width: 100%; height: 44px; margin: 0 0 8px; accent-color: var(--ink); cursor: pointer; }
+  .go { display: flex; flex-wrap: wrap; gap: 12px; }
+  .go .btn { flex: 1 1 auto; }
+  @media (min-width: 1000px) {
+    .tool { grid-template-columns: minmax(0, 1.55fr) minmax(400px, 1fr); padding-left: 24px; }
+    .photo { position: sticky; top: 20px; align-self: start; }
+    .frame { aspect-ratio: auto; height: min(calc(100vh - 72px), 880px); border-radius: var(--round); }
+    .frame img, .frame :global(.next) { object-position: 47% 100%; }
+    .sum { left: 20px; right: auto; bottom: 20px; padding: 14px 22px; border-radius: 99px; }
+    figcaption { padding-inline: 4px; }
+    .panel { padding: 0 var(--pad) 0 clamp(36px, 3.6vw, 64px); gap: 26px; }
+  }
+</style>

@@ -1,0 +1,105 @@
+---
+// The gate is drawn as the steps are read: photo, sizes, drawing, metal, fitted.
+import Todo from './Todo.astro';
+import { showMarkers } from '../lib';
+import process from '../content/process.json';
+import site from '../content/site.json';
+import copy from '../content/home.json';
+const terms = site.terms.filter((x) => x.value || showMarkers);
+const cols = 4, c = 33, r = +(c * Math.SQRT1_2).toFixed(1);
+const petals = (x0: number) => {
+  let d = '';
+  for (let i = 0; i < cols; i++) for (let j = 0; j < 5; j++) {
+    const x = x0 + i * c, y = 116 + j * c, X = x + c, Y = y + c, a = `A${r} ${r} 0 0`;
+    d += `M${x + r} ${y}${a} 1 ${x} ${y + r}M${X - r} ${y}${a} 0 ${X} ${y + r}M${x + r} ${Y}${a} 0 ${x} ${Y - r}M${X - r} ${Y}${a} 1 ${X} ${Y - r}`;
+  }
+  return d;
+};
+---
+<section class="section dark run" aria-labelledby="run-h" data-run>
+  <div class="wrap top"><h2 id="run-h" data-rise>{copy.process.heading}</h2></div>
+  <div class="wrap both">
+    <div class="see" data-step="5" aria-hidden="true">
+      <svg viewBox="0 0 520 380">
+        <defs><linearGradient id="glow" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#f5c988" stop-opacity=".9" /><stop offset="1" stop-color="#f5c988" stop-opacity="0" /></linearGradient></defs>
+        <g class="site"><path d="M0 290h520M58 290V84h56v206M52 84h68V70H52ZM406 290V84h56v206M400 84h68V70h-68Z" pathLength="1" /></g>
+        <g class="shot"><path d="M20 80V36h44M456 36h44v44M500 290v44h-44M64 334H20v-44" pathLength="1" /></g>
+        <g class="size"><path d="M114 318h292M122 312l-8 6 8 6M398 312l8 6-8 6M490 72v216M484 80l6-8 6 8M484 280l6 8 6-8" pathLength="1" /></g>
+        <g class="plan"><path d="M120 110h138v172H120ZM262 110h138v172H262Z" /><path d={petals(123) + petals(265)} /></g>
+        <g class="metal"><path d="M120 110h138v172H120ZM262 110h138v172H262Z" pathLength="1" style="stroke-width:5" /><path d={petals(123) + petals(265)} pathLength="1" style="stroke-width:2.6" /></g>
+        <g class="lamp"><path d="M58 290 72 130h28l14 160ZM406 290l14-160h28l14 160Z" fill="url(#glow)" /></g>
+      </svg>
+    </div>
+    <div>
+      {!process.confirmed && <Todo>Client to confirm these steps</Todo>}
+      <ol>{process.steps.map((s) => <li data-li><h3>{s.name}</h3><p>{s.text}</p></li>)}</ol>
+    </div>
+  </div>
+  {terms.length > 0 && (
+    <div class="wrap terms">
+      <h3>{copy.terms.heading}</h3>
+      <dl>{terms.map((t) => <div><dt>{t.label}</dt><dd>{t.value ?? <Todo>To confirm</Todo>}</dd></div>)}</dl>
+    </div>
+  )}
+</section>
+<script>
+  import { still, track } from '../motion';
+  const run = document.querySelector<HTMLElement>('[data-run]')!, see = run.querySelector<HTMLElement>('[data-step]')!;
+  const steps = [...run.querySelectorAll<HTMLElement>('[data-li]')];
+  if (!still) {
+    run.classList.add('live');
+    let tops: number[] = [], line = 0;
+    track(run, ({ y, screen }) => {
+      const n = tops.filter((t) => t - y < screen * line).length;
+      if (see.dataset.step !== String(n)) see.dataset.step = String(n);
+    }, () => {
+      const from = run.getBoundingClientRect().top;
+      tops = steps.map((s) => s.getBoundingClientRect().top - from);
+      line = innerWidth < 900 ? .82 : .66;
+    });
+  }
+</script>
+<style>
+  .top { margin-bottom: clamp(28px, 4vw, 72px); }
+  .top h2 { max-width: 14ch; }
+  .both { display: grid; gap: 20px; }
+  .see { position: sticky; top: 0; z-index: 1; will-change: transform; background: var(--graphite); padding-block: 16px 20px; }
+  svg { width: 100%; height: auto; max-height: 34svh; }
+  svg path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .site path { stroke: #97a1a8; }
+  .shot path, .size path { stroke: var(--lamp); }
+  .plan path { stroke: #97a1a8; stroke-width: 1; stroke-dasharray: 4 5; }
+  .lamp path { stroke: none; fill: url(#glow); }
+  .shot, .plan { opacity: 0; }
+  .live svg path[pathLength] { stroke-dasharray: 1 1; stroke-dashoffset: 1.01; stroke-linecap: butt; transition: stroke-dashoffset 1.3s var(--gate); }
+  .live .site path { stroke-dashoffset: 0; }
+  .live svg g { transition: opacity .6s; }
+  .live .lamp { opacity: 0; }
+  .live .shot { opacity: 1; }
+  .live :is([data-step='1'], [data-step='2'], [data-step='3'], [data-step='4'], [data-step='5']) .shot path { stroke-dashoffset: 0; }
+  .live :is([data-step='2'], [data-step='3'], [data-step='4'], [data-step='5']) .size path { stroke-dashoffset: 0; }
+  .live :is([data-step='2'], [data-step='3'], [data-step='4'], [data-step='5']) .shot { opacity: 0; }
+  .live [data-step='3'] .plan { opacity: 1; }
+  .live :is([data-step='4'], [data-step='5']) .metal path { stroke-dashoffset: 0; transition-duration: 1.8s; }
+  .live [data-step='5'] :is(.lamp) { opacity: 1; }
+  .live [data-step='5'] .size { opacity: 0; }
+  ol { counter-reset: n; }
+  li { counter-increment: n; position: relative; padding: 24px 0 24px 52px; border-top: 1px solid #3a4248; }
+  li::before { content: counter(n); position: absolute; left: 0; top: 24px; font-size: var(--h3); font-weight: 500; line-height: 1.25; color: var(--lamp); }
+  li p { margin-top: 6px; color: var(--haze); }
+  .terms { margin-top: clamp(56px, 6vw, 96px); }
+  dl { margin-top: 18px; display: grid; gap: 0 48px; }
+  dl > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 14px; border-top: 1px solid #3a4248; }
+  dt { color: var(--haze); }
+  dd { text-align: right; font-weight: 600; }
+  @media (min-width: 900px) {
+    .both { grid-template-columns: 1.15fr 1fr; gap: clamp(56px, 7vw, 128px); align-items: start; }
+    .see { top: 14vh; padding: 0; }
+    svg { max-height: 68vh; }
+    li { padding: 44px 0 44px 72px; }
+    li::before { top: 44px; }
+    li h3 { font-size: clamp(1.625rem, 1.2rem + 1vw, 2.25rem); letter-spacing: -.025em; }
+    li p { font-size: 1.125rem; margin-top: 10px; }
+    dl { grid-template-columns: 1fr 1fr; }
+  }
+</style>

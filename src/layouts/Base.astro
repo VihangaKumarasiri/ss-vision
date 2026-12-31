@@ -1,0 +1,228 @@
+---
+import '../styles/global.css';
+import font from '@fontsource-variable/mona-sans/files/mona-sans-latin-wght-normal.woff2?url';
+import site from '../content/site.json';
+import services from '../content/services.json';
+import Logo from '../components/Logo.astro';
+import Todo from '../components/Todo.astro';
+import { getImage } from 'astro:assets';
+import { image as asset, showMarkers, tel, whatsapp } from '../lib';
+
+interface Props { title: string; description: string; image?: string; quoteHref?: string; plain?: boolean; noindex?: boolean }
+const { title, description, quoteHref = '/contact/', plain = false, noindex = false } = Astro.props;
+// Pages without their own share picture use the gate at dusk.
+const image = Astro.props.image ?? (await getImage({ src: asset('n_gate.jpg'), format: 'jpg', width: 1200, height: 630, fit: 'cover' })).src;
+const url = new URL(Astro.url.pathname, Astro.site);
+const wa = whatsapp('Hello SS Vision, I would like a price. I am sending a photo of the place.');
+const nav = [
+  ['Services', '/services/'],
+  ['Buildings', '/buildings/'],
+  ['Projects', '/projects/'],
+  ['Finishes', '/finishes/'],
+  ['Design your gate', '/design-your-gate/'],
+  ['About', '/about/'],
+];
+const more = [['Questions', '/questions/'], ['Contact', '/contact/']];
+
+const here = (h: string) => (Astro.url.pathname.startsWith(h) ? 'page' : undefined);
+
+const reach = showMarkers || site.phone || site.email || site.address || site.hours;
+
+// Only facts that exist are published.
+const business = Object.fromEntries(Object.entries({
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: site.name,
+  description: site.tagline,
+  url: Astro.site?.href,
+  telephone: site.phone,
+  email: site.email,
+  address: site.address,
+  image: new URL(image, Astro.site).href,
+  makesOffer: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, description: s.summary } })),
+}).filter(([, v]) => v));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#14171a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(business)} />
+    <script is:inline>
+      // Before the first paint: allow movement, and note if a clicked picture should grow into this page.
+      (function (d) {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        d.add('moves');
+        // Phones with little memory, data saver, or a visit that already ran slowly: keep the page light.
+        try { var n = navigator; if (n.deviceMemory <= 4 || (n.connection && n.connection.saveData) || sessionStorage.getItem('lite')) d.add('lite'); } catch (e) {}
+        try { if (sessionStorage.getItem('grow')) { d.add('pic-morph'); sessionStorage.removeItem('grow'); setTimeout(function () { d.remove('pic-morph'); }, 1200); } } catch (e) {}
+      })(document.documentElement.classList);
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class:list={['head', { plain }]}>
+      <a href="/" class="home glass" aria-label="SS Vision, home"><Logo /></a>
+      <button class="toggle glass" type="button" aria-expanded="false" aria-controls="menu">
+        <span class="word">Menu</span>
+        <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path class="a" d="M0 3h22" /><path class="b" d="M0 13h22" /></svg>
+      </button>
+      <nav id="menu" class="bar glass" aria-label="Main">
+        <ul>
+          {nav.map(([t, h]) => <li><a href={h} aria-current={here(h)}>{t}</a></li>)}
+          {more.map(([t, h]) => <li class="more"><a href={h} aria-current={here(h)}>{t}</a></li>)}
+        </ul>
+        <a class="btn lamp cta" href={quoteHref}>Get a price</a>
+      </nav>
+    </header>
+
+    <main id="main"><slot /></main>
+
+    <footer class="foot dark">
+      <div class="wrap grid">
+        <div class="who">
+          <Logo />
+          <p>{site.tagline}.</p>
+          {site.companyProfile
+            ? <a class="link" href={site.companyProfile} download>Download our company profile (PDF)</a>
+            : <Todo>Company profile PDF needed</Todo>}
+        </div>
+        <nav aria-label="Services">
+          <h2>What we make</h2>
+          <ul>{services.map((s) => <li><a href={`/services/${s.slug}/`}>{s.name}</a></li>)}</ul>
+        </nav>
+        <nav aria-label="More pages">
+          <h2>Find out more</h2>
+          <ul>
+            {[...nav.slice(1), ...more, ['Privacy', '/privacy/']].map(([t, h]) => <li><a href={h}>{t}</a></li>)}
+          </ul>
+        </nav>
+        {reach && <div class="reach">
+          <h2>Reach us</h2>
+          <ul>
+            {(tel || showMarkers) && <li>{tel ? <a href={tel}>{site.phone}</a> : <Todo>Phone number needed</Todo>}</li>}
+            {(site.email || showMarkers) && <li>{site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : <Todo>Email needed</Todo>}</li>}
+            {(site.address || showMarkers) && <li>{site.address ?? <Todo>Address needed</Todo>}</li>}
+            {(site.hours || showMarkers) && <li>{site.hours ?? <Todo>Opening hours needed</Todo>}</li>}
+          </ul>
+        </div>}
+      </div>
+      <p class="wrap legal">© {new Date().getFullYear()} SS Vision</p>
+    </footer>
+
+    <div class="dock glass" role="navigation" aria-label="Quick contact">
+      {tel && (
+        <a href={tel}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h4l2 5-2.500 1.800a12 12 0 0 0 5.700 5.700L16 13l5 2v4a2 2 0 0 1-2.200 2A17 17 0 0 1 3 5.200 2 2 0 0 1 5 3Z" /></svg>
+          Call
+        </a>
+      )}
+      {wa && (
+        <a href={wa} data-wa>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3.500 20.500 5 16.200A8.600 8.600 0 1 1 8.200 19.200Z" /><path d="M9 8.500c0 3.500 3 6.500 6.500 6.500l.5-1.800-2-1-1 1a6 6 0 0 1-2.200-2.200l1-1-1-2Z" /></svg>
+          WhatsApp
+        </a>
+      )}
+      <a class="main" href={quoteHref}>Get a price</a>
+    </div>
+
+    <script>
+      import { track } from '../motion';
+      // Going down the page the header steps aside. Going up brings it back.
+      const head = document.querySelector<HTMLElement>('.head')!;
+      let last = 0;
+      track(document.body, ({ y }) => {
+        if (Math.abs(y - last) < 8) return;
+        head.classList.toggle('away', y > last && y > 500 && !head.contains(document.activeElement));
+        head.classList.toggle('past', y > 80);
+        last = y;
+      });
+      head.addEventListener('focusin', () => head.classList.remove('away'));
+
+      const btn = document.querySelector<HTMLButtonElement>('.toggle')!;
+      const word = btn.querySelector('.word')!;
+      const set = (open: boolean) => {
+        btn.setAttribute('aria-expanded', String(open));
+        word.textContent = open ? 'Close' : 'Menu';
+        document.documentElement.classList.toggle('menu-open', open);
+      };
+      btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); }
+      });
+      document.querySelector('#menu')!.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) set(false); });
+      matchMedia('(min-width: 1100px)').addEventListener('change', () => set(false));
+    </script>
+  </body>
+</html>
+
+<style>
+  .head { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; height: var(--header); padding-inline: calc(var(--pad) - 6px); pointer-events: none; transition: transform .5s var(--ease); view-transition-name: head; }
+  .head > * { pointer-events: auto; }
+  .head.away { transform: translateY(-110%); }
+  .home, .toggle, .bar { --tint: .64; border-radius: 99px; transition: background-color .3s; }
+  .past .glass, .plain .glass { --tint: .74; }
+  .home { display: flex; align-items: center; height: 50px; padding-inline: 18px 20px; text-decoration: none; }
+  .toggle { display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 18px 0 20px; cursor: pointer; font-weight: 600; }
+  .toggle path { stroke: currentColor; stroke-width: 1.8; transition: transform .35s var(--ease); }
+  .toggle[aria-expanded='true'] .a { transform: translateY(5px) rotate(45deg); transform-origin: 11px 3px; }
+  .toggle[aria-expanded='true'] .b { transform: translateY(-5px) rotate(-45deg); transform-origin: 11px 13px; }
+  #menu a:not(.btn) { text-decoration: none; }
+
+  @media (max-width: 1099px) {
+    /* The menu opens from the middle too */
+    #menu { position: fixed; inset: 0; height: 100dvh; z-index: -1; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: calc(var(--header) + 20px) var(--pad) 28px; overflow-y: auto; border-radius: 0; background: var(--graphite); color: #fff; visibility: hidden; clip-path: inset(0 50%); transition: clip-path .6s var(--gate), visibility 0s .6s; }
+    :global(.menu-open) { overflow: hidden; }
+    :global(.menu-open) #menu { visibility: visible; clip-path: inset(0 0); transition-delay: 0s; }
+    :global(.menu-open) .head { transform: none; }
+    :global(.menu-open) .dock { visibility: hidden; }
+    #menu li a { display: block; padding: 10px 0; font-size: 1.875rem; font-weight: 500; letter-spacing: -.025em; line-height: 1.2; }
+    #menu [aria-current] { color: var(--lamp); }
+    #menu :focus-visible { outline-color: var(--lamp); }
+  }
+  @media (min-width: 1100px) {
+    .toggle, .more { display: none; }
+    .home { height: 58px; padding-inline: 22px 26px; }
+    #menu, #menu ul { display: flex; align-items: center; }
+    #menu { height: 58px; padding: 5px; gap: 8px; }
+    #menu ul { padding-left: 10px; }
+    #menu li a { display: flex; align-items: center; height: 48px; padding-inline: 16px; border-radius: 99px; font-size: 1rem; font-weight: 500; transition: background-color .25s; }
+    #menu li a:hover { background: rgb(255 255 255 / .12); }
+    #menu [aria-current] { background: rgb(0 0 0 / .34); box-shadow: inset 0 1px 2px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .16); }
+    #menu .cta { min-height: 48px; padding-inline: 24px; }
+  }
+
+  .foot { padding-block: clamp(64px, 7vw, 112px) var(--dock); }
+  .grid { display: grid; gap: 44px 32px; grid-template-columns: 1fr 1fr; }
+  .who, .reach { grid-column: 1 / -1; }
+  .who p { margin-block: 18px 8px; color: var(--haze); max-width: 32ch; }
+  .foot h2 { font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; line-height: 1.4; margin-bottom: 8px; }
+  .foot li a { display: inline-block; padding-block: 7px; text-decoration: none; color: var(--haze); transition: color .2s; }
+  .foot li a:hover { text-decoration: underline; color: #fff; }
+  .reach li { padding-block: 4px; }
+  .legal { padding-block: 56px 32px; color: var(--haze); font-size: .9375rem; }
+  @media (min-width: 900px) {
+    .grid { grid-template-columns: 2fr 1fr 1fr 1.2fr; }
+    .who, .reach { grid-column: auto; }
+  }
+
+  .dock { --tint: .72; position: fixed; inset: auto 12px max(12px, env(safe-area-inset-bottom)); z-index: 15; height: 60px; padding: 5px; display: flex; border-radius: 99px; }
+  .dock a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; border-radius: 99px; text-decoration: none; font-weight: 600; }
+  .dock .main { background: var(--lamp); color: var(--ink); flex: 1.2; }
+  .dock .main:focus-visible { outline-color: #fff; outline-offset: -4px; }
+  @media (min-width: 900px) { .dock { display: none; } }
+</style>

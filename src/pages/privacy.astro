@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import copy from '../content/privacy.json';
+---
+<Base title={copy.title} description={copy.description} plain>
+  <article class="wrap">
+    <h1>Privacy</h1>
+    {copy.sections.map((s) => <section><h2>{s.name}</h2><p>{s.text}</p></section>)}
+    <p><a class="link" href="/contact/">Contact us</a></p>
+  </article>
+</Base>
+<style>
+  article { padding-block: calc(var(--header) + 40px) var(--gap); display: grid; gap: 32px; }
+  h2 { font-size: var(--h3); letter-spacing: -.015em; line-height: 1.25; }
+  section { display: grid; gap: 10px; }
+  @media (min-width: 900px) { article { padding-top: calc(var(--header) + 64px); } section { grid-template-columns: 1fr 1.6fr; } }
+</style>

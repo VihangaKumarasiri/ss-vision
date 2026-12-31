@@ -1,0 +1,31 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import FourColours from '../components/FourColours.astro';
+import Todo from '../components/Todo.astro';
+import { image, showMarkers } from '../lib';
+import copy from '../content/finishes.json';
+const og = await getImage({ src: image('g_slats_green.jpg'), format: 'jpg', width: 1200, height: 630, fit: 'cover' });
+---
+<Base title={copy.title} description={copy.description} image={og.src} plain>
+  <div class="wrap head"><h1 data-rise>{copy.heading}</h1><p class="lede">{copy.intro}</p></div>
+  <FourColours eager />
+  <p class="wrap visual">3D visual. Colours look a little different on every screen, so choose the final one from a painted piece.</p>
+  <div class="section wrap body">
+    <div>
+      <h2 class="big" data-rise>How to choose</h2>
+      {(copy.coating || showMarkers) && <p class="lede">{copy.coating ?? <Todo>What coating do you use, and how is it applied?</Todo>}</p>}
+      <div class="acts"><a class="btn" href="/design-your-gate/">Try a colour on your gate</a></div>
+    </div>
+    <ul>{copy.advice.map((a) => <li><h3>{a.name}</h3><p>{a.text}</p></li>)}</ul>
+  </div>
+</Base>
+<style>
+  .head { display: grid; gap: 14px; padding-block: calc(var(--header) + 40px) 32px; }
+  .visual { padding-top: 24px; }
+  .body { display: grid; gap: 48px; }
+  .body .lede { margin-top: 20px; }
+  li { padding-block: 26px; border-top: 1px solid var(--line); }
+  li p { margin-top: 8px; color: var(--soft); max-width: 48ch; }
+  @media (min-width: 900px) { .head { grid-template-columns: 1.3fr 1fr; gap: 64px; align-items: end; padding-block: calc(var(--header) + 56px) 48px; } .body { grid-template-columns: 1.3fr 1fr; gap: clamp(56px, 7vw, 128px); } }
+</style>

@@ -1,0 +1,30 @@
+{
+  "title": "Metalwork for building projects | SS Vision",
+  "description": "Gates, window grills, railings and steel roofing for building projects in Sri Lanka. Send your drawings and quantities to SS Vision and ask for a price.",
+  "heading": "Metalwork for building projects",
+  "text": "Railings on every floor, grills on every window, one gate at the front. Send the drawings and we price them together.",
+  "home": {
+    "heading": "From one house to a whole building",
+    "text": "We take on larger work as well as single homes. Send the drawings and quantities, and ask for one price."
+  },
+  "intro": "A building repeats the same details many times. Getting the first one right matters, because every floor after it follows.",
+  "parts": [
+    { "slug": "railings", "name": "Railings", "text": "For balconies, staircases and corridors, in one design from the ground floor to the top." },
+    { "slug": "grills", "name": "Window grills", "text": "One pattern, sized to each window in your schedule." },
+    { "slug": "gates", "name": "Gates and boundary panels", "text": "Vehicle gates, side gates and the panels between the pillars, made to match." },
+    { "slug": "roofing", "name": "Steel roofing", "text": "Canopies over entrances, cover for parking, and roof frames." }
+  ],
+  "send": {
+    "heading": "What to send us",
+    "items": [
+      { "name": "Drawings", "text": "Plans and elevations as a PDF. Photos are fine if the building is already up." },
+      { "name": "Quantities", "text": "Number of floors, windows and balconies, or a bill of quantities if you have one." },
+      { "name": "Location", "text": "The town, and how a lorry reaches the site." },
+      { "name": "Dates", "text": "When the site will be ready to measure, and when you need the work finished." }
+    ]
+  },
+  "quote": {
+    "heading": "Send us your drawings",
+    "text": "Tell us what the building needs and how much of it. If you have several drawings, send the main one here and we will ask for the rest."
+  }
+}

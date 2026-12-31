@@ -1,0 +1,13 @@
+{
+  "title": "About SS Vision",
+  "description": "SS Vision makes gates, window grills, railings and roofing for homes and building projects in Sri Lanka. Read how we work and what we need from you.",
+  "heading": "Metalwork made for how we build and live here",
+  "intro": "SS Vision makes gates, window grills, railings and roofing in Sri Lanka. Strong sun, monsoon rain and open windows shape what we make.",
+  "beliefs": [
+    { "name": "Measured, then made", "text": "Entrances are rarely square and pillars are rarely level. The work starts from the real sizes on site." },
+    { "name": "Pattern has a job", "text": "A close pattern gives privacy. An open one gives a view and a breeze. We help you choose between them for each place." },
+    { "name": "Plain answers", "text": "You should know what it costs, what it includes and when it will be ready before any work starts." }
+  ],
+  "story": null,
+  "team": null
+}

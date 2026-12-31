@@ -1,0 +1,56 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Pic from '../../components/Pic.astro';
+import Next from '../../components/Next.astro';
+import Todo from '../../components/Todo.astro';
+import { image, projects, whatsapp, showMarkers } from '../../lib';
+import services from '../../content/services.json';
+
+export const getStaticPaths = () => projects.map((p, i) => ({ params: { slug: p.slug }, props: { p, next: projects[(i + 1) % projects.length] } }));
+const { p, next } = Astro.props;
+const service = services.find((s) => s.slug === p.service)!;
+const og = await getImage({ src: image(p.photos[0].file), format: 'jpg', width: 1200, height: 630, fit: 'cover' });
+const facts = ([['Type of work', service.name], ['Location', p.town], ['Materials', p.materials]] as [string, string | null][]).filter(([, v]) => v || showMarkers);
+const wa = whatsapp(`Hello SS Vision, I would like a price for something like this: ${p.name}.`);
+---
+<Base title={`${p.name} | SS Vision`} description={p.summary ?? `${p.name}: a 3D design visual by SS Vision, showing the kind of ${service.name.toLowerCase()} we make.`} image={og.src}>
+  <article>
+    <div class="lead dark">
+      <div class="pic" data-lead><Pic name={p.photos[0].file} alt={p.photos[0].alt} sizes="(min-width: 900px) 100vw, 160vw" eager /></div>
+      <div class="facts glass" data-over>
+        <h1>{p.name}</h1>
+        {p.sample && <p>This is a 3D visual of a design, not a finished job.</p>}
+        {p.summary && <p>{p.summary}</p>}
+        <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v ?? <Todo>Needed for a real project</Todo>}</dd></div>)}</dl>
+        <div class="acts">
+          <a class="btn lamp" href="/contact/">Get a price</a>
+          {wa && <a class="btn line" href={wa}>Ask on WhatsApp</a>}
+        </div>
+      </div>
+    </div>
+    {p.photos.length > 1 && <div class="wrap section shots">{p.photos.slice(1).map((f) => <div class="open" style={`aspect-ratio:${image(f.file).width}/${image(f.file).height}`}><Pic name={f.file} alt={f.alt} sizes="(min-width: 900px) 80vw, 100vw" /></div>)}</div>}
+    <p class="wrap more"><a class="link" href={`/services/${service.slug}/`}>More about {service.name.toLowerCase()}</a></p>
+  </article>
+  <Next href={`/projects/${next.slug}/`} label="Next design" name={next.name} pic={next.photos[0].file} />
+</Base>
+<style>
+  .lead { position: relative; display: flex; align-items: flex-end; min-height: 100svh; isolation: isolate; overflow: hidden; }
+  .pic { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  .pic :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .facts { --tint: .62; margin: calc(var(--header) + 38svh) 12px calc(var(--dock) + 12px); padding: 22px 22px 24px; border-radius: 26px; width: 100%; }
+  h1 { font-size: clamp(1.875rem, 1.4rem + 1.6vw, 3rem); }
+  .facts > p { margin-top: 10px; }
+  dl { margin-top: 18px; }
+  dl > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 11px; border-top: 1px solid rgb(255 255 255 / .24); }
+  dd { font-weight: 600; text-align: right; }
+  .acts { margin-top: 16px; }
+  .acts .btn { flex: 1 1 auto; }
+  .shots { display: grid; gap: clamp(16px, 2vw, 32px); padding-bottom: 32px; justify-items: center; }
+  .shots .open { width: 100%; max-height: 94vh; }
+  .more { padding-block: 24px clamp(56px, 6vw, 96px); }
+  @media (min-width: 900px) {
+    .lead { justify-content: flex-end; }
+    .facts { width: 440px; margin: calc(var(--header) + 24px) var(--pad) clamp(32px, 6vh, 64px); padding: 30px 32px 32px; }
+  }
+</style>

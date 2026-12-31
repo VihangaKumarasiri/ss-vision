@@ -1,0 +1,18 @@
+{
+  "name": "Upright bar gate",
+  "service": "gates",
+  "town": null,
+  "materials": null,
+  "summary": null,
+  "photos": [
+    {
+      "file": "n_bars.jpg",
+      "alt": "Upright-bar gate opening towards a lit house"
+    },
+    {
+      "file": "g_bars_black.jpg",
+      "alt": "The same style of gate by day"
+    }
+  ],
+  "sample": true
+}

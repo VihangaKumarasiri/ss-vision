@@ -1,0 +1,55 @@
+{
+  "title": "Gates, window grills, railings and roofing | SS Vision",
+  "description": "Gates, window grills, railings and roofing for homes and building projects in Sri Lanka. Design your gate online or send a drawing for a price.",
+  "hero": {
+    "heading": [
+      "Fine metalwork,",
+      "made to measure"
+    ],
+    "text": "Gates, window grills, railings and roofing for homes and building projects in Sri Lanka.",
+    "inside": "All the metal you see here is work we do",
+    "spots": [
+      {
+        "slug": "gates",
+        "name": "Gates"
+      },
+      {
+        "slug": "grills",
+        "name": "Window grills"
+      },
+      {
+        "slug": "railings",
+        "name": "Railings"
+      },
+      {
+        "slug": "roofing",
+        "name": "Car porches"
+      }
+    ]
+  },
+  "gate": {
+    "heading": "Design your gate",
+    "text": "Choose a pattern and a colour, then set the size of your entrance."
+  },
+  "process": {
+    "heading": "From first photo to finished work"
+  },
+  "terms": {
+    "heading": "Quotation and payment"
+  },
+  "finishes": {
+    "heading": "One gate, four colours"
+  },
+  "questions": {
+    "heading": "Before you ask"
+  },
+  "quote": {
+    "heading": "Send us a photo or a drawing",
+    "text": "Tell us what you need and where. A photo, a rough sketch with sizes or a PDF drawing helps us price it properly."
+  },
+  "intro": "We make the metal parts of a building: the gate you open, the grill you look through, the railing you hold and the roof you park under.",
+  "designs": {
+    "heading": "Designs to start from",
+    "text": "Pick one close to what you want. We change the size, pattern and colour to suit your place."
+  }
+}

@@ -1,0 +1,40 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Lead from '../../components/Lead.astro';
+import Pic from '../../components/Pic.astro';
+import { image } from '../../lib';
+import services from '../../content/services.json';
+const og = await getImage({ src: image('n_porch.jpg'), format: 'jpg', width: 1200, height: 630, fit: 'cover' });
+---
+<Base title="What we make | SS Vision" description="Gates, window grills, railings and roofing, each made to the measurements of your site in Sri Lanka." image={og.src}>
+  <Lead pic="n_rail.jpg" alt="Looking up at a balcony railing and lit house at dusk" title="What we make" text="Four kinds of work, each made to the measurements of your site." short />
+  <ul class="wrap section">
+    {services.map((s) => (
+      <li>
+        <a href={`/services/${s.slug}/`} data-grow>
+          <div class="open"><div data-pic><Pic name={s.image} alt={s.alt} sizes="(min-width: 900px) 55vw, 100vw" /></div></div>
+          <div class="txt"><h2>{s.name}</h2><p class="lede">{s.summary}</p><ul>{s.points.map((p) => <li>{p.name}</li>)}</ul></div>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="wrap visual">The pictures on this page are 3D visuals of our designs.</p>
+</Base>
+<style>
+  .section { display: grid; gap: clamp(56px, 8vw, 136px); }
+  a { display: grid; gap: 20px; text-decoration: none; }
+  .open { aspect-ratio: 5 / 4; }
+  .open > div { height: 100%; }
+  .lede { margin-top: 8px; }
+  .txt ul { margin-top: 16px; }
+  .txt li { padding-block: 10px; border-top: 1px solid var(--line); }
+  .visual { padding-bottom: 56px; }
+  @media (min-width: 900px) {
+    a { grid-template-columns: 1.35fr 1fr; gap: clamp(48px, 5vw, 96px); align-items: center; }
+    .open { aspect-ratio: 3 / 2; }
+    .section > li:nth-child(even) a { grid-template-columns: 1fr 1.35fr; }
+    .section > li:nth-child(even) .open { order: 2; }
+    .txt ul { margin-top: 28px; }
+  }
+</style>

@@ -1,0 +1,172 @@
+---
+// The opening: scrolling opens the gate and walks up to the house. Every frame is a 3D visual.
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import copy from '../content/home.json';
+
+const all = import.meta.glob<{ default: ImageMetadata }>('../assets/walk/*.jpg', { eager: true });
+const set = async (kind: string, width: number, quality: number) => Promise.all(Object.keys(all).filter((k) => k.includes(`/${kind}`)).sort()
+  .map(async (k) => (await getImage({ src: all[k].default, format: 'webp', width, quality })).src));
+const wide = await set('L', 1536, 62), tall = await set('P', 720, 58);
+const first = (kind: string, widths: number[]) => getImage({ src: all[`../assets/walk/${kind}00.jpg`].default, format: 'avif', widths, quality: 58 });
+const w0 = await first('L', [1024, 1536]), t0 = await first('P', [480, 720]);
+const { hero } = copy;
+---
+<section class="walk dark" data-walk data-wide={wide.join(' ')} data-tall={tall.join(' ')} aria-labelledby="hero-h">
+  <div class="hold">
+    <div class="stage">
+      <picture>
+        <source media="(orientation: portrait)" type="image/avif" srcset={t0.srcSet.attribute} sizes="max(100vw, 57vh)" />
+        <source type="image/avif" srcset={w0.srcSet.attribute} sizes="max(100vw, 178vh)" />
+        <img src={wide[0]} width="1536" height="864" alt="A house at dusk behind a petal-pattern steel gate, its shadow falling across the road" fetchpriority="high" decoding="async" />
+      </picture>
+      <canvas aria-hidden="true"></canvas>
+      <ul class="spots" aria-label="Metalwork on this house">
+        {hero.spots.map((s) => <li class={s.slug}><a class="glass" href={`/services/${s.slug}/`}><i></i>{s.name}</a></li>)}
+      </ul>
+    </div>
+    <div class="say">
+      <h1 id="hero-h">{hero.heading.map((l) => <><span><b>{l}</b></span>{" "}</>)}</h1>
+      <p>{hero.text}</p>
+      <div class="acts">
+        <a class="btn lamp" href="#quote">Get a price</a>
+        <a class="btn glass" href="#gate">Design your gate</a>
+      </div>
+    </div>
+    <p class="inside big" data-inside>{hero.inside}</p>
+    <p class="tag glass">3D visual</p>
+  </div>
+</section>
+
+<script>
+  import { still, track } from '../motion';
+  const sec = document.querySelector<HTMLElement>('[data-walk]')!;
+  const canvas = sec.querySelector('canvas')!, ctx = canvas.getContext('2d', { alpha: false })!;
+  const stand = matchMedia('(orientation: portrait)');
+  const link = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const light = !!link?.saveData || /2g|3g/.test(link?.effectiveType ?? '');
+
+  if (!still) {
+    sec.classList.add('live');
+    const lite = () => document.documentElement.classList.contains('lite');
+    const NEAR = lite() ? 3 : 7; // frames kept ready on each side of the current one
+    let urls: string[] = [], files: (Blob | undefined)[] = [], run = 0;
+    let ready = new Map<number, ImageBitmap>(), busy = new Set<number>(), shown = -1, now = 0, goal = 0, moving = false;
+
+    /** First and last, then halves, quarters and so on, so the walk works before everything has arrived. */
+    const order = (n: number) => {
+      const out: number[] = [];
+      for (const step of [n - 1, 8, 4, 2, 1]) for (let i = n - 1; i >= 0; i -= step) if (!out.includes(i)) out.push(i);
+      return light ? [n - 1, 0, Math.round(n / 3), Math.round(n / 2)] : lite() ? out.filter((i) => i % 2 === 0 || i === n - 1) : out;
+    };
+    async function load() {
+      const me = ++run, set = urls = (stand.matches ? sec.dataset.tall! : sec.dataset.wide!).split(' ');
+      const mine = files = new Array(set.length);
+      ready.forEach((b) => b.close()); ready = new Map(); busy = new Set(); shown = -1;
+      const queue = order(set.length);
+      await Promise.all([0, 1, 2].map(async () => {
+        for (let i = queue.shift(); i !== undefined && me === run; i = queue.shift()) {
+          try { mine[i] = await (await fetch(set[i], { priority: 'low' })).blob(); if (me === run) prepare(); } catch { /* a missing frame is skipped */ }
+        }
+      }));
+    }
+    const at = () => Math.round(now * (urls.length - 1));
+    /** Unpack the frames around the current one away from the main thread, two at a time, and let far ones go. */
+    function prepare() {
+      const here = at(), me = run;
+      for (const [i, b] of ready) if (Math.abs(i - here) > NEAR + 3 && i !== shown) { b.close(); ready.delete(i); }
+      const want = files.map((f, i) => (f && !ready.has(i) && !busy.has(i) && Math.abs(i - here) <= NEAR ? i : -1)).filter((i) => i >= 0).sort((a, b) => Math.abs(a - here) - Math.abs(b - here));
+      while (busy.size < 2 && want.length) {
+        const i = want.shift()!; busy.add(i);
+        createImageBitmap(files[i]!).then((b) => { if (me !== run) return b.close(); ready.set(i, b); busy.delete(i); if (!moving) draw(); prepare(); }, () => busy.delete(i));
+      }
+    }
+    function draw() {
+      const want = at();
+      let best = -1;
+      for (const i of ready.keys()) if (best < 0 || Math.abs(i - want) < Math.abs(best - want)) best = i;
+      if (best < 0 || best === shown) return;
+      const b = ready.get(best)!;
+      if (canvas.width !== b.width || canvas.height !== b.height) { canvas.width = b.width; canvas.height = b.height; }
+      ctx.drawImage(b, 0, 0);
+      canvas.classList.add('drawn');
+      shown = best;
+    }
+    function tick() {
+      now += (goal - now) * .3;
+      if (Math.abs(goal - now) < .002) now = goal;
+      draw(); prepare();
+      if (now !== goal) requestAnimationFrame(tick); else moving = false;
+    }
+    stand.addEventListener('change', load);
+    // The frames wait until the visitor moves, or until the page has been quiet for a while.
+    let begun = false;
+    const begin = () => { if (!begun) { begun = true; load(); } };
+    for (const e of ['scroll', 'pointermove', 'touchstart', 'keydown']) addEventListener(e, begin, { once: true, passive: true });
+    addEventListener('load', () => setTimeout(begin, 3500));
+    if (scrollY > 0) begin();
+
+    track(sec, ({ y, height, screen }) => {
+      const p = Math.min(1, Math.max(0, y / (height - screen)));
+      goal = Math.min(1, p / .84);
+      sec.classList.toggle('left', p > .1);
+      sec.classList.toggle('there', p > .74);
+      if (!moving && now !== goal) { moving = true; requestAnimationFrame(tick); }
+    });
+  }
+</script>
+
+<style>
+  .hold { position: relative; height: 100svh; min-height: 620px; overflow: hidden; }
+  .stage { position: absolute; left: 50%; top: 50%; translate: -50% -50%; aspect-ratio: 16 / 9; width: max(100%, 100lvh * 16 / 9); }
+  .stage img, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Hidden until its first frame is drawn, so the picture below shows at once */
+  .stage canvas { z-index: 1; visibility: hidden; }
+  .stage canvas:global(.drawn) { visibility: visible; }
+  .stage::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, rgb(12 16 22 / .62), rgb(12 16 22 / .3) 38%, transparent 60%), linear-gradient(0deg, rgb(12 16 22 / .4), transparent 30%); transition: opacity .7s; }
+  .say { position: absolute; z-index: 3; left: var(--pad); bottom: clamp(56px, 11svh, 128px); max-width: 780px; transition: opacity .5s, transform .7s var(--ease), visibility 0s .7s; transition-delay: 0s; }
+  .say h1 { font-size: clamp(2.75rem, 1.7rem + 3.6vw, 5.5rem); }
+  .say h1 span { display: block; overflow: clip; padding-bottom: .12em; margin-bottom: -.12em; }
+  .say h1 b { display: block; font-weight: inherit; }
+  .say p { margin-top: 20px; max-width: 40ch; font-size: clamp(1.125rem, 1.05rem + .35vw, 1.375rem); line-height: 1.5; }
+  .tag { position: absolute !important; z-index: 3; right: var(--pad); bottom: 28px; padding: 5px 14px; border-radius: 99px; font-size: .875rem; }
+  .spots, .inside { display: none; }
+
+  .live { height: 230svh; }
+  .live .hold { position: sticky; top: 0; height: 100lvh; }
+  .live .say { bottom: calc(clamp(56px, 11svh, 128px) + 100lvh - 100svh); }
+  .live .tag { bottom: calc(28px + 100lvh - 100svh); }
+  .live.left .say { opacity: 0; visibility: hidden; transform: translateY(-48px); transition: opacity .4s, transform .6s var(--ease), visibility 0s .6s; }
+  .live.left .stage::after { opacity: .45; }
+  .live .spots { display: block; position: absolute; inset: 0; z-index: 3; }
+  .spots li { position: absolute; left: var(--x); top: var(--y); translate: var(--tx, -50%) -50%; opacity: 0; visibility: hidden; scale: .8; transition: opacity .35s, scale .6s var(--ease), visibility 0s .5s; }
+  .there .spots li { opacity: 1; visibility: visible; scale: 1; transition: opacity .4s var(--d), scale .7s var(--ease) var(--d), visibility 0s; }
+  .spots a { --tint: .6; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 10px 22px 10px 18px; border-radius: 99px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .25s; }
+  .spots a:hover { --tint: .72; }
+  .spots i { width: 9px; height: 9px; border-radius: 50%; background: var(--lamp); }
+  .gates { --x: 10%; --y: 56%; --d: 0s; } .grills { --x: 31.5%; --y: 62%; --d: .08s; } .railings { --x: 62%; --y: 34%; --d: .16s; } .roofing { --x: 73%; --y: 52%; --d: .24s; }
+  .live .inside { display: block; position: absolute; z-index: 3; left: 50%; bottom: calc(6svh + 100lvh - 100svh); translate: -50%; width: min(92%, 21ch); max-width: none; text-align: center; font-size: clamp(1.75rem, 1.2rem + 2vw, 3.25rem); text-shadow: 0 2px 28px rgb(0 0 0 / .55); opacity: 0; transform: translateY(28px); transition: opacity .4s, transform .8s var(--ease); }
+  .live.there .inside { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .say h1 b { animation: up 1s var(--ease) both; }
+    .say h1 span:nth-child(2) b { animation-delay: .09s; }
+    .say p, .say .acts { animation: in .8s .35s both; }
+  }
+  @keyframes up { from { transform: translateY(112%); } }
+  @keyframes in { from { opacity: 0; } }
+
+  @media (orientation: portrait) {
+    .stage { aspect-ratio: 9 / 16; width: max(100%, 100lvh * 9 / 16); }
+    .live { height: 200svh; }
+    .stage::after { background: linear-gradient(180deg, rgb(12 16 22 / .5), transparent 42%), linear-gradient(0deg, rgb(12 16 22 / .6), transparent 34%); }
+    .say, .live .say { inset: calc(var(--header) + 14px) var(--pad) auto; bottom: auto; height: calc(100svh - var(--header) - var(--dock) - 30px); display: flex; flex-direction: column; max-width: 720px; }
+    .say p { margin-top: 14px; font-size: 1.0625rem; }
+    .say .acts { margin-top: auto; }
+    .say .acts .btn { flex: 1 1 auto; }
+    .tag, .live .tag { display: none; }
+    .gates { --x: 13%; --y: 69%; --tx: 0%; } .grills { --x: 13%; --y: 57.500%; --tx: 0%; } .railings { --x: 50%; --y: 39%; } .roofing { --x: 87%; --y: 49%; --tx: -100%; }
+    .live .inside { bottom: calc(var(--dock) + 22px + 100lvh - 100svh); }
+  }
+  @media (orientation: portrait) and (max-width: 899px) { .say .acts .lamp { display: none; } }
+</style>

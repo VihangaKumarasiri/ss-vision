@@ -1,0 +1,78 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Pic from '../../components/Pic.astro';
+import { image, projects, onlySamples } from '../../lib';
+import services from '../../content/services.json';
+const og = await getImage({ src: image(projects[0].photos[0].file), format: 'jpg', width: 1200, height: 630, fit: 'cover' });
+const kinds = services.filter((s) => projects.some((p) => p.service === s.slug));
+const label = (slug: string) => services.find((s) => s.slug === slug)?.name;
+---
+<Base title="Projects | SS Vision" plain description="Gates, window grills, railings and roofing by SS Vision. Filter by the type of work you need." image={og.src}>
+  <div class="wrap head">
+    <h1 data-rise>{onlySamples ? 'Designs' : 'Projects'}</h1>
+    {onlySamples && <p class="lede">Photos of finished work are on the way. Until then, these are 3D visuals of the kind of work we make.</p>}
+  </div>
+  <div class="wrap filters" role="group" aria-label="Show" data-filters hidden>
+    <button type="button" data-kind="" aria-pressed="true">Everything</button>
+    {kinds.map((s) => <button type="button" data-kind={s.slug} aria-pressed="false">{s.name}</button>)}
+  </div>
+  <p class="sr" role="status" data-count></p>
+  <ul data-list>
+    {projects.map((p, i) => {
+      const photo = image(p.photos[0].file);
+      return (
+        <li data-kind={p.service} class={photo.height > photo.width ? 'tall' : 'wide'}>
+          <a href={`/projects/${p.slug}/`} data-grow>
+            <div class="open"><div data-pic><Pic name={p.photos[0].file} alt={p.photos[0].alt} sizes="(min-width: 900px) 48vw, 100vw" eager={i < 2} /></div></div>
+            <h2>{p.name}</h2>
+            <p>{p.sample ? `${label(p.service)}, 3D visual` : [label(p.service), p.town].filter(Boolean).join(', ')}</p>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</Base>
+<script>
+  import { still } from '../../motion';
+  const bar = document.querySelector<HTMLElement>('[data-filters]')!;
+  const items = [...document.querySelectorAll<HTMLElement>('[data-list] > li')];
+  const buttons = [...bar.querySelectorAll('button')];
+  function pick(kind: string, say = true) {
+    if (!buttons.some((b) => b.dataset.kind === kind)) kind = '';
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
+    const sort = () => items.forEach((li) => (li.hidden = !!kind && li.dataset.kind !== kind));
+    // The pictures that stay glide to their new places.
+    if (say && !still && document.startViewTransition) document.startViewTransition(sort); else sort();
+    const n = items.filter((li) => !kind || li.dataset.kind === kind).length;
+    if (say) document.querySelector('[data-count]')!.textContent = `${n} ${n === 1 ? 'project' : 'projects'} shown`;
+    const url = new URL(location.href);
+    if (kind) url.searchParams.set('type', kind); else url.searchParams.delete('type');
+    history.replaceState(null, '', url);
+  }
+  items.forEach((li, i) => (li.style.viewTransitionName = `card${i}`));
+  addEventListener('pageswap', () => items.forEach((li) => (li.style.viewTransitionName = '')));
+  bar.hidden = false;
+  bar.addEventListener('click', (e) => { const b = (e.target as Element).closest('button'); if (b) pick(b.dataset.kind!); });
+  pick(new URLSearchParams(location.search).get('type') ?? '', false);
+</script>
+<style>
+  .head { padding-block: calc(var(--header) + 40px) 24px; display: grid; gap: 14px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 32px; min-height: 80px; }
+  .filters[hidden] { visibility: hidden; }
+  button { min-height: 48px; padding: 0 20px; border: 1px solid #8a9298; border-radius: 99px; background: none; cursor: pointer; font-weight: 600; transition: background-color .25s, color .25s, border-color .25s; }
+  button:hover { background: var(--mist); }
+  [aria-pressed='true'], [aria-pressed='true']:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+  [data-list] { display: grid; gap: 40px; padding: 0 var(--pad) var(--gap); }
+  a { display: block; text-decoration: none; }
+  li[hidden] { display: none; }
+  .open { aspect-ratio: 4 / 3; }
+  .open > div { height: 100%; }
+  h2 { font-size: var(--h3); letter-spacing: -.015em; line-height: 1.25; margin-top: 16px; }
+  li p { margin-top: 3px; color: var(--soft); }
+  @media (min-width: 900px) {
+    .head { grid-template-columns: 1.3fr 1fr; gap: 64px; align-items: end; padding-block: calc(var(--header) + 64px) 40px; }
+    [data-list] { grid-template-columns: 1fr 1fr; gap: 56px clamp(20px, 2vw, 36px); }
+    .open { aspect-ratio: 3 / 2; }
+  }
+</style>

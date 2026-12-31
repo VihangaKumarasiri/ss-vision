@@ -1,0 +1,139 @@
+@font-face { font-family: 'Mona Sans'; src: url('@fontsource-variable/mona-sans/files/mona-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 200 900; font-display: swap; }
+/* Stand-in with the same proportions, so text does not jump when the font arrives */
+@font-face { font-family: 'Mona Fallback'; src: local('Arial'), local('Roboto'); size-adjust: 104%; ascent-override: 98%; descent-override: 24%; line-gap-override: 0%; }
+
+:root {
+  --graphite: #14171a;
+  --char: #1f2428;
+  --paper: #ffffff;
+  --mist: #eef1f1;
+  --ink: #14171a;
+  --soft: #545c62;
+  --haze: #c2c9cd;
+  --line: #d5dadc;
+  --lamp: #f5c988;
+  --lamp-press: #ffdcab;
+  --bronze: #82521c;
+  --pad: 20px;
+  --gap: clamp(88px, 10.5vw, 168px);
+  --header: 76px;
+  --dock: 84px;
+  --round: 20px;
+  --ease: cubic-bezier(.22, .8, .2, 1);
+  --gate: cubic-bezier(.76, 0, .18, 1);
+  --h1: clamp(2.75rem, 1.7rem + 4.4vw, 6rem);
+  --h2: clamp(2.125rem, 1.5rem + 2.6vw, 4.25rem);
+  --h3: clamp(1.3125rem, 1.2rem + .5vw, 1.625rem);
+}
+@media (min-width: 900px) { :root { --pad: clamp(40px, 4.4vw, 84px); --header: 96px; --dock: 0px; --round: 28px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header) + 8px); -webkit-text-size-adjust: 100%; background: var(--graphite); }
+body { font: 400 1.0625rem/1.6 'Mona Sans', 'Mona Fallback', system-ui, sans-serif; color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+picture { display: contents; }
+source { display: none; }
+a { color: inherit; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3, .big { font-weight: 500; text-wrap: balance; }
+h1, h2, .big { letter-spacing: -.032em; line-height: 1.04; }
+h1 { font-size: var(--h1); }
+h2, .big { font-size: var(--h2); }
+h3 { font-size: var(--h3); letter-spacing: -.015em; line-height: 1.25; }
+p { max-width: 62ch; text-wrap: pretty; }
+ul, ol { padding: 0; list-style: none; }
+:focus-visible { outline: 2px solid var(--bronze); outline-offset: 4px; }
+.dark { background: var(--graphite); color: #fff; }
+.dark :focus-visible, .glass :focus-visible, .glass:focus-visible { outline-color: var(--lamp); }
+
+.wrap { padding-inline: var(--pad); max-width: 1760px; margin-inline: auto; }
+.section { padding-block: var(--gap); }
+.lede { font-size: clamp(1.125rem, 1.06rem + .3vw, 1.3125rem); line-height: 1.55; color: var(--soft); }
+.dark .lede { color: var(--haze); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 12px; top: -90px; z-index: 50; background: #fff; color: var(--ink); padding: 12px 16px; border-radius: 12px; }
+.skip:focus { top: 12px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 12px 28px; border: 1px solid transparent; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; transition: background-color .25s, color .25s, border-color .25s, transform .25s var(--ease); }
+.btn:hover { background: #343b41; }
+.btn:active { transform: scale(.97); }
+.dark .btn, .btn.lamp { background: var(--lamp); color: var(--ink); }
+.dark .btn:hover, .btn.lamp:hover { background: var(--lamp-press); }
+.btn.line, .dark .btn.line { background: none; border-color: currentColor; color: inherit; }
+.btn.line:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+.dark .btn.line:hover { background: #fff; border-color: #fff; color: var(--ink); }
+.dark .btn.glass, .btn.glass { background: rgb(20 23 26 / .42); color: #fff; }
+.dark .btn.glass:hover, .btn.glass:hover { background: rgb(20 23 26 / .62); }
+.link { display: inline-block; padding-block: 10px; font-weight: 600; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color .2s; }
+.link:hover { text-decoration-color: currentColor; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+
+/* Liquid glass, only for things that sit on top of a picture.
+   The lens (bent edges) is added by motion.ts where the browser can do it. */
+.glass {
+  --tint: .46;
+  position: relative; isolation: isolate; color: #fff; border: 0;
+  background: rgb(20 23 26 / var(--tint));
+  -webkit-backdrop-filter: blur(14px) saturate(1.7); backdrop-filter: var(--lens, ) blur(var(--frost, 14px)) saturate(1.7);
+  box-shadow: 0 10px 34px rgb(0 0 0 / .22), inset 0 1px 1px rgb(255 255 255 / .42), inset 0 -1px 1px rgb(255 255 255 / .14), inset 0 0 14px rgb(255 255 255 / .08);
+}
+.moving .glass { backdrop-filter: blur(10px) saturate(1.7); }
+/* Blurring a moving picture is the slowest thing on a page. Touch screens and slow computers get
+   the same glass without the blur, a little darker so the words stay clear. */
+@media (hover: none), (max-width: 899px) {
+  .glass, .dark .btn.glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgb(20 23 26 / calc(var(--tint) + .2)); box-shadow: inset 0 1px 1px rgb(255 255 255 / .42), inset 0 -1px 1px rgb(255 255 255 / .14); }
+}
+.lite .glass, .lite .dark .btn.glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgb(20 23 26 / calc(var(--tint) + .2)); box-shadow: inset 0 1px 1px rgb(255 255 255 / .42), inset 0 -1px 1px rgb(255 255 255 / .14); }
+.lite.moves .open img, .lite.moves a:hover .open.in img { transform: none; transition: none; }
+.lite::view-transition-group(*), .lite::view-transition-old(root), .lite::view-transition-new(root) { animation-duration: .4s; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { --tint: .84; } }
+@media (prefers-reduced-transparency: reduce) { .glass { --tint: .94; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* Missing or unconfirmed facts. Only shown while the site is in development. */
+.todo { background: #ffe14d; color: #221c00; padding: 1px 7px; border-radius: 4px; font: 500 .875rem/1.5 'Mona Sans', sans-serif; letter-spacing: 0; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* Honest label for every 3D picture */
+.visual { font-size: .875rem; line-height: 1.5; color: var(--soft); }
+.dark .visual { color: var(--haze); }
+
+/* A picture opens from the middle: two leaves in the page colour slide apart */
+.open { position: relative; overflow: hidden; border-radius: var(--round); }
+.open img { width: 100%; height: 100%; object-fit: cover; }
+.moves .open::before, .moves .open::after { content: ''; position: absolute; z-index: 1; inset: -1px 50% -1px -1px; background: var(--paper); transition: transform 1.15s var(--gate), visibility 0s 1.2s; }
+.moves .open::after { inset: -1px -1px -1px 50%; }
+.moves .open.in::before { transform: translateX(-101%); visibility: hidden; }
+.moves .open.in::after { transform: translateX(101%); visibility: hidden; }
+.moves .open:not(.in) img { visibility: hidden; }
+.moves .open img { transform: scale(1.14); transition: transform 1.5s var(--ease); }
+.moves .open.in img { transform: none; }
+.moves a:hover .open.in img { transform: scale(1.035); transition-duration: .9s; }
+/* Headings come up word by word */
+.moves [data-rise] { visibility: hidden; }
+.moves [data-rise].split { visibility: visible; }
+[data-rise] .w { display: inline-block; overflow: clip; overflow-clip-margin: .02em; padding-bottom: .14em; margin-bottom: -.14em; vertical-align: top; }
+[data-rise] .w > span { display: inline-block; transform: translateY(115%); transition: transform .95s var(--ease) calc(var(--i) * 38ms); }
+[data-rise].in .w > span { transform: none; }
+
+/* From page to page: the next page opens like a gate. A clicked picture grows into the next page instead. */
+@view-transition { navigation: auto; }
+::view-transition-group(*) { animation-duration: .75s; animation-timing-function: var(--gate); }
+::view-transition-old(root) { animation: recede .75s var(--gate) both; }
+::view-transition-new(root) { animation: part .75s var(--gate) both; mix-blend-mode: normal; }
+.pic-morph::view-transition-old(root) { animation: fade-out .3s both; }
+.pic-morph::view-transition-new(root) { animation: fade-in .45s .15s both; }
+::view-transition-old(lead), ::view-transition-new(lead) { height: 100%; width: 100%; object-fit: cover; }
+.pic-morph [data-lead] { view-transition-name: lead; }
+/* Words on the picture stay above it while it grows */
+.pic-morph [data-over] { view-transition-name: over; }
+::view-transition-new(over) { animation: fade-in .5s .3s both; }
+@keyframes part { from { clip-path: inset(0 50%); } to { clip-path: inset(0 0); } }
+@keyframes recede { to { transform: scale(.94); filter: brightness(.35); } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  @view-transition { navigation: none; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}

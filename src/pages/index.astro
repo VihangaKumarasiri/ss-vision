@@ -1,0 +1,85 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Walk from '../components/Walk.astro';
+import Said from '../components/Said.astro';
+import Made from '../components/Made.astro';
+import GateTool from '../components/GateTool.astro';
+import Rail from '../components/Rail.astro';
+import Steps from '../components/Steps.astro';
+import FourColours from '../components/FourColours.astro';
+import Ask from '../components/Ask.astro';
+import Pic from '../components/Pic.astro';
+import Quote from '../components/Quote.astro';
+import { image } from '../lib';
+import copy from '../content/home.json';
+import { home as buildings } from '../content/buildings.json';
+import questions from '../content/questions.json';
+
+const og = await getImage({ src: image('n_gate.jpg'), format: 'jpg', width: 1200, height: 630, fit: 'cover' });
+---
+<Base title={copy.title} description={copy.description} image={og.src} quoteHref="#quote">
+  <Walk />
+  <Said text={copy.intro} />
+  <Made />
+
+  <section class="large dark" aria-labelledby="large-h">
+    <a href="/buildings/" data-grow>
+      <div class="view" data-pic><Pic name="n_flats.jpg" alt="An apartment building at dusk with black balcony railings, window grills and a steel gate" sizes="(min-width: 900px) 100vw, 170vw" /></div>
+      <div class="wrap">
+        <div><h2 id="large-h" data-rise>{buildings.heading}</h2><p class="lede">{buildings.text}</p></div>
+        <span class="btn lamp">See building work</span>
+      </div>
+    </a>
+    <p class="tag glass">3D visual</p>
+  </section>
+
+  <section class="section gate" id="gate" aria-labelledby="gate-h">
+    <div class="wrap top">
+      <h2 id="gate-h" data-rise>{copy.gate.heading}</h2>
+      <p class="lede">{copy.gate.text}</p>
+    </div>
+    <GateTool />
+  </section>
+
+  <Steps />
+  <Rail {...copy.designs} />
+
+  <section aria-labelledby="fin-h">
+    <div class="wrap top">
+      <h2 id="fin-h" data-rise>{copy.finishes.heading}</h2>
+      <a class="link" href="/finishes/">How to choose a colour</a>
+    </div>
+    <FourColours />
+  </section>
+
+  <section class="section wrap ask" aria-labelledby="ask-h">
+    <h2 id="ask-h" data-rise>{copy.questions.heading}</h2>
+    <div>
+      <Ask items={questions.filter((q) => q.home)} />
+      <a class="link" href="/questions/">All questions</a>
+    </div>
+  </section>
+
+  <Quote {...copy.quote} />
+</Base>
+
+<style>
+  .top { display: grid; gap: 14px; margin-bottom: clamp(28px, 3.5vw, 56px); }
+  .ask { display: grid; gap: 32px; }
+  .large { position: relative; }
+  .large a { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: min(92svh, 1000px); overflow: hidden; text-decoration: none; }
+  .view { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  .view :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; }
+  .view::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(12 15 19 / .94), rgb(12 15 19 / .78) 30%, rgb(12 15 19 / .2) 58%, transparent 75%); }
+  .large .wrap { width: 100%; display: grid; gap: 28px; justify-items: start; padding-block: 48px clamp(36px, 5vw, 72px); }
+  .large .lede { margin-top: 14px; color: #e6eaec; max-width: 46ch; }
+  .tag { position: absolute !important; top: 20px; right: var(--pad); padding: 5px 14px; border-radius: 99px; font-size: .875rem; --tint: .7; }
+  .ask .link { margin-top: 16px; }
+  @media (min-width: 900px) {
+    .top { grid-template-columns: 1.3fr 1fr; gap: 64px; align-items: end; }
+    .top .link { justify-self: end; }
+    .large .wrap { grid-template-columns: 1fr auto; align-items: end; }
+    .ask { grid-template-columns: 1fr 1.25fr; gap: clamp(56px, 7vw, 128px); }
+  }
+</style>

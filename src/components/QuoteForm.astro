@@ -1,0 +1,202 @@
+---
+import services from '../content/services.json';
+import { whatsapp } from '../lib';
+const { work, place = 'home' } = Astro.props as { work?: string; place?: 'home' | 'building' };
+const hints = { home: 'Rough width and height help, if you know them.', building: 'Number of floors, windows or balconies, and the date you need it.' };
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined;
+const wa = whatsapp('Hello SS Vision, I would like a price. I am sending a photo of the place.');
+---
+<form id="quote-form" data-quote action="/api/quote" method="post" enctype="multipart/form-data" novalidate>
+  <div class="chosen" data-chosen hidden>
+    <p><strong>Your gate</strong><br /><span data-chosen-text></span></p>
+    <button type="button" data-clear>Remove</button>
+  </div>
+  <input type="hidden" name="gate" />
+
+  <fieldset class="full">
+    <legend>What is it for?</legend>
+    <label><input type="radio" name="place" value="home" checked={place === 'home'} /> A home</label>
+    <label><input type="radio" name="place" value="building" checked={place === 'building'} /> A building project</label>
+  </fieldset>
+  <div class="field">
+    <label for="q-name">Name</label>
+    <input id="q-name" name="name" autocomplete="name" required maxlength="80" aria-describedby="e-name" />
+    <p class="err" id="e-name"></p>
+  </div>
+  <div class="field">
+    <label for="q-phone">Phone</label>
+    <input id="q-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" aria-describedby="e-phone" />
+    <p class="err" id="e-phone"></p>
+  </div>
+  <div class="field">
+    <label for="q-work">What do you need?</label>
+    <select id="q-work" name="work" required aria-describedby="e-work">
+      <option value="">Choose one</option>
+      {services.map((s) => <option value={s.slug} selected={s.slug === work}>{s.name}</option>)}
+      <option value="other">Something else</option>
+    </select>
+    <p class="err" id="e-work"></p>
+  </div>
+  <div class="field">
+    <label for="q-town">Town</label>
+    <input id="q-town" name="town" autocomplete="address-level2" required maxlength="80" aria-describedby="e-town" />
+    <p class="err" id="e-town"></p>
+  </div>
+  <div class="field full">
+    <label for="q-message">Details <span>(optional)</span></label>
+    <textarea id="q-message" name="message" rows="4" maxlength="2000" aria-describedby="h-message"></textarea>
+    <p class="hint" id="h-message" data-home={hints.home} data-building={hints.building}>{hints[place]}</p>
+  </div>
+  <div class="field full">
+    <label for="q-photo">Photo, sketch or drawing <span>(optional)</span></label>
+    <input id="q-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" aria-describedby="h-photo e-photo" />
+    <p class="hint" id="h-photo">JPG, PNG, WebP or PDF, up to 5 MB.</p>
+    <p class="err" id="e-photo"></p>
+  </div>
+  <div class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+
+  {siteKey && <div class="full" data-turnstile={siteKey}></div>}
+
+  <div class="full send">
+    <button class="btn" type="submit" data-send>Send my request</button>
+    <p class="hint">We use these details only to answer you. <a href="/privacy/">Privacy</a></p>
+  </div>
+  <div class="full result" role="status" tabindex="-1" data-result></div>
+  <template data-ok><p><strong>Your request has been sent.</strong> We will contact you on the phone number you gave.</p></template>
+  <template data-fail><p><strong>Your request was not sent.</strong> Your details are still in the form. Check your connection and try again{wa && <Fragment>, or <a href={wa}>send it on WhatsApp</a></Fragment>}.</p></template>
+</form>
+
+<script>
+  import { gateCode, gateText, parseGate, type Gate } from '../gate';
+
+  const form = document.querySelector<HTMLFormElement>('[data-quote]')!;
+  const el = <T extends HTMLElement>(n: string) => form.elements.namedItem(n) as unknown as T;
+  const result = form.querySelector<HTMLElement>('[data-result]')!;
+  const send = form.querySelector<HTMLButtonElement>('[data-send]')!;
+  const chosen = form.querySelector<HTMLElement>('[data-chosen]')!;
+
+  const rules: Record<string, () => string> = {
+    name: () => (el<HTMLInputElement>('name').value.trim() ? '' : 'Enter your name.'),
+    phone: () => {
+      const digits = el<HTMLInputElement>('phone').value.replace(/\D/g, '');
+      if (!digits) return 'Enter a phone number so we can reply.';
+      return digits.length >= 9 && digits.length <= 15 ? '' : 'Enter the full number, for example 077 123 4567.';
+    },
+    work: () => (el<HTMLSelectElement>('work').value ? '' : 'Choose the type of work.'),
+    town: () => (el<HTMLInputElement>('town').value.trim() ? '' : 'Enter your town.'),
+    photo: () => {
+      const f = el<HTMLInputElement>('photo').files?.[0];
+      if (!f) return '';
+      if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(f.type)) return 'Choose a JPG, PNG, WebP or PDF file.';
+      return f.size <= 5 * 1024 * 1024 ? '' : 'This file is over 5 MB. Choose a smaller one.';
+    },
+  };
+
+  /** With show = false, only clears an error that has been fixed. */
+  function check(name: string, show = true) {
+    const msg = rules[name](), input = el(name);
+    if (show || !msg) {
+      form.querySelector(`#e-${name}`)!.textContent = msg;
+      if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+    }
+    return !msg;
+  }
+
+  function setGate(g: Gate | null) {
+    el<HTMLInputElement>('gate').value = g ? gateCode(g) : '';
+    chosen.hidden = !g;
+    if (!g) return;
+    form.querySelector('[data-chosen-text]')!.textContent = gateText(g);
+    el<HTMLSelectElement>('work').value = 'gates';
+    check('work', false);
+  }
+
+  function say(kind: 'ok' | 'fail') {
+    const t = form.querySelector<HTMLTemplateElement>(`[data-${kind}]`)!;
+    result.dataset.kind = kind;
+    result.replaceChildren(t.content.cloneNode(true));
+    result.focus();
+  }
+
+  // Homes and building projects need different details.
+  const hint = form.querySelector<HTMLElement>('#h-message')!;
+  const place = () => { hint.textContent = hint.dataset[form.querySelector<HTMLInputElement>('[name=place]:checked')!.value]!; };
+  form.querySelectorAll('[name=place]').forEach((r) => r.addEventListener('change', place));
+  form.addEventListener('reset', () => setTimeout(place));
+  place();
+
+  for (const n of Object.keys(rules)) {
+    el(n).addEventListener('change', () => check(n));
+    el(n).addEventListener('input', () => check(n, false));
+  }
+  form.addEventListener('gate', (e) => {
+    setGate((e as CustomEvent<Gate>).detail);
+    form.scrollIntoView();
+    el('name').focus({ preventScroll: true });
+  });
+  form.querySelector('[data-clear]')!.addEventListener('click', () => { setGate(null); el('name').focus(); });
+  // On the contact page the gate arrives in the link.
+  if (!document.querySelector('[data-gate]')) setGate(parseGate(new URLSearchParams(location.search).get('gate')));
+
+  // The robot check loads when someone starts the form, not with the page.
+  const box = form.querySelector<HTMLElement>('[data-turnstile]');
+  const robot = () => (window as any).turnstile;
+  if (box) form.addEventListener('focusin', () => {
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.onload = () => robot().render(box, { sitekey: box.dataset.turnstile, theme: 'light' });
+    document.head.append(s);
+  }, { once: true });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    result.replaceChildren();
+    const bad = Object.keys(rules).filter((n) => !check(n));
+    if (bad.length) { el(bad[0]).focus(); return; }
+    send.disabled = true; send.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
+      const data = await res.json();
+      if (!res.ok || data.ok !== true) throw new Error();
+      form.reset(); setGate(null); say('ok');
+    } catch { say('fail'); }
+    finally { if (box) robot()?.reset(); send.disabled = false; send.textContent = 'Send my request'; }
+  });
+</script>
+
+<style>
+  form { display: grid; gap: 20px 24px; scroll-margin-top: calc(var(--header) + 24px); }
+  .field { min-width: 0; }
+  fieldset { display: flex; flex-wrap: wrap; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
+  fieldset label { flex: 1 1 150px; display: flex; align-items: center; gap: 10px; min-height: 56px; margin: 0; padding: 8px 16px; border: 1px solid #7d868c; border-radius: 14px; background: #fff; cursor: pointer; }
+  fieldset label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  fieldset label:has(:focus-visible) { box-shadow: 0 0 0 3px var(--ink); }
+  fieldset input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); flex: none; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  label span { font-weight: 400; color: var(--soft); }
+  input:not([type='hidden'], [type='file'], [type='radio']), select, textarea { width: 100%; min-height: 56px; padding: 12px 16px; border: 1px solid #7d868c; border-radius: 14px; background: #fff; transition: border-color .2s, box-shadow .2s; }
+  input:not([type='file'], [type='radio']):focus-visible, select:focus-visible, textarea:focus-visible { outline: 0; border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+  textarea { display: block; resize: vertical; }
+  input[type='file'] { width: 100%; padding: 14px; border: 1px dashed #7d868c; border-radius: 14px; background: #fff; }
+  input::file-selector-button { font: inherit; font-weight: 500; border: 0; background: var(--mist); color: var(--ink); border-radius: 99px; padding: 10px 18px; margin-right: 12px; cursor: pointer; }
+  [aria-invalid='true'] { border-color: #b3261e !important; box-shadow: inset 0 0 0 1px #b3261e; }
+  .err { color: #a31b14; font-weight: 500; }
+  .err:empty { display: none; }
+  .hint { color: var(--soft); font-size: .9375rem; }
+  .trap { position: absolute; left: -9999px; }
+  .chosen { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 14px; background: var(--mist); }
+  .chosen[hidden] { display: none; }
+  .chosen button { background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; min-height: 44px; font-weight: 500; cursor: pointer; }
+  .send { display: grid; gap: 14px; }
+  .btn:disabled { opacity: .7; cursor: progress; }
+  .result { padding: 18px; border-radius: 14px; }
+  .result:empty { display: none; }
+  .result[data-kind='ok'] { background: #dcf1e3; }
+  .result[data-kind='fail'] { background: #fde5e3; }
+  @media (min-width: 640px) {
+    form { grid-template-columns: 1fr 1fr; }
+    .full, .chosen { grid-column: 1 / -1; }
+    .send { grid-template-columns: auto 1fr; align-items: center; }
+  }
+</style>

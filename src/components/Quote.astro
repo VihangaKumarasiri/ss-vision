@@ -1,0 +1,30 @@
+---
+import QuoteForm from './QuoteForm.astro';
+import MeasureGuide from './MeasureGuide.astro';
+import Pic from './Pic.astro';
+interface Props { heading: string; text: string; work?: string; place?: 'home' | 'building'; level?: 'h1' | 'h2'; guide?: boolean }
+const { heading, text, work, place, level: H = 'h2', guide = true } = Astro.props;
+---
+<section class="quote" id="quote" aria-labelledby="quote-h">
+  <div class="say dark">
+    <Pic name="n_slat.jpg" alt="" sizes="(min-width: 900px) 70vw, 180vw" eager={H === 'h1'} />
+    <H id="quote-h" data-rise>{heading}</H>
+    <p class="lede">{text}</p>
+    <slot>{guide && <MeasureGuide />}</slot>
+  </div>
+  <div class="form"><QuoteForm work={work} place={place} /></div>
+</section>
+<style>
+  .say { position: relative; isolation: isolate; overflow: hidden; padding: 72px var(--pad) 48px; }
+  .say > :global(picture > img) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; }
+  .say::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(14 17 21 / .8), rgb(14 17 21 / .88)); }
+  h1, h2 { font-size: var(--h2); }
+  .lede { margin-top: 18px; color: #e6eaec; }
+  .form { padding: 48px var(--pad) 72px; }
+  @media (max-width: 899px) { h1 { padding-top: 44px; } }
+  @media (min-width: 900px) {
+    .quote { display: grid; grid-template-columns: 1fr 1.2fr; }
+    .say { padding-block: clamp(120px, 10vw, 176px); padding-right: 64px; }
+    .form { padding: clamp(96px, 9vw, 152px) var(--pad) clamp(96px, 9vw, 152px) clamp(48px, 5.5vw, 104px); }
+  }
+</style>

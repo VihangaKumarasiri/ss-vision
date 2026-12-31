@@ -1,0 +1,18 @@
+{
+  "name": "Car porch with battens",
+  "service": "roofing",
+  "town": null,
+  "materials": null,
+  "summary": null,
+  "photos": [
+    {
+      "file": "n_porch.jpg",
+      "alt": "Steel car porch with timber battens at dusk"
+    },
+    {
+      "file": "porch.jpg",
+      "alt": "A battened car porch by day"
+    }
+  ],
+  "sample": true
+}

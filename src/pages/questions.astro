@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Ask from '../components/Ask.astro';
+import questions from '../content/questions.json';
+---
+<Base title="Questions | SS Vision" description="Answers about prices, measuring, sliding and swing gates, and how to use the gate design tool." plain>
+  <div class="wrap page">
+    <div class="side">
+      <h1 data-rise>Before you ask</h1>
+      <p class="lede">If your question is not here, send it with the form and we will answer it.</p>
+      <div class="acts"><a class="btn" href="/contact/">Ask us</a></div>
+    </div>
+    <div><Ask items={questions} /></div>
+  </div>
+</Base>
+<style>
+  .page { display: grid; gap: 40px; padding-block: calc(var(--header) + 40px) var(--gap); }
+  .lede { margin-top: 20px; }
+  @media (min-width: 900px) { .page { grid-template-columns: 1fr 1.2fr; gap: clamp(56px, 7vw, 128px); padding-top: calc(var(--header) + 64px); } .side { position: sticky; top: calc(var(--header) + 32px); align-self: start; } }
+</style>

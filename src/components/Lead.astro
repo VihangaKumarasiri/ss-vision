@@ -1,0 +1,27 @@
+---
+// Opening picture of an inner page, with the title on it.
+import Pic from './Pic.astro';
+interface Props { pic: string; alt: string; title: string; text?: string; focus?: string; tag?: boolean; short?: boolean }
+const { pic, alt, title, text, focus = '50% 50%', tag = true, short = false } = Astro.props;
+---
+<div class:list={['lead dark', { short }]}>
+  <div class="pic" data-lead><Pic name={pic} alt={alt} sizes="(min-width: 900px) 100vw, 160vw" eager style={`object-position:${focus}`} /></div>
+  <div class="wrap words" data-over>
+    <div><h1 data-rise>{title}</h1>{text && <p class="lede">{text}</p>}<slot /></div>
+    {tag && <p class="tag glass">3D visual</p>}
+  </div>
+</div>
+<style>
+  .lead { position: relative; min-height: min(86svh, 940px); display: flex; align-items: flex-end; overflow: hidden; isolation: isolate; }
+  .short { min-height: min(68svh, 720px); }
+  .pic { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  .pic :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(12 15 19 / .9), rgb(12 15 19 / .68) 36%, rgb(12 15 19 / .36) 56%, transparent 80%); }
+  .words { width: 100%; padding-block: calc(var(--header) + 48px) clamp(32px, 5vw, 72px); display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+  .words > div { max-width: 860px; min-width: 0; }
+  .lede { margin-top: 18px; color: #e6eaec; max-width: 52ch; }
+  .tag { flex: none; padding: 5px 14px; border-radius: 99px; font-size: .875rem; white-space: nowrap; }
+  @media (max-width: 899px) { .tag { position: absolute !important; right: var(--pad); top: calc(var(--header) + 4px); } }
+  @media (prefers-reduced-motion: no-preference) { .pic :global(img) { animation: settle 1.8s var(--ease) both; } :global(.pic-morph) .pic :global(img) { animation: none; } }
+  @keyframes settle { from { transform: scale(1.08); } }
+</style>

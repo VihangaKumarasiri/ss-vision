@@ -1,0 +1,79 @@
+---
+// Projects in a row you can swipe, drag or step through.
+import Pic from './Pic.astro';
+import { image, projects } from '../lib';
+import services from '../content/services.json';
+const { heading, text } = Astro.props as { heading: string; text: string };
+const kind = (s: string) => services.find((x) => x.slug === s)?.name;
+---
+<section class="section rail" aria-labelledby="rail-h" data-rail>
+  <div class="wrap top">
+    <h2 id="rail-h" data-rise>{heading}</h2>
+    <div>
+      <p class="lede">{text}</p>
+      <div class="ctl">
+        <button type="button" data-by="-1" aria-label="Earlier designs"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M19 7H2M8 1 2 7l6 6" /></svg></button>
+        <button type="button" data-by="1" aria-label="More designs"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M1 7h17M12 1l6 6-6 6" /></svg></button>
+        <a class="link" href="/projects/">See them all</a>
+      </div>
+    </div>
+  </div>
+  <ul tabindex="0" aria-label={heading}>
+    {projects.map((p) => {
+      const f = image(p.photos[0].file);
+      return (
+        <li class={f.height > f.width ? 'tall' : 'wide'}>
+          <a href={`/projects/${p.slug}/`} data-grow draggable="false">
+            <div class="open"><div class="in-pic" data-pic><Pic name={p.photos[0].file} alt={p.photos[0].alt} sizes="(min-width: 900px) 760px, 90vw" draggable="false" /></div></div>
+            <h3>{p.name}</h3>
+            <p>{p.sample ? `${kind(p.service)}, 3D visual` : [kind(p.service), p.town].filter(Boolean).join(', ')}</p>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</section>
+<script>
+  const rail = document.querySelector<HTMLElement>('[data-rail]')!, row = rail.querySelector('ul')!;
+  const btns = [...rail.querySelectorAll<HTMLButtonElement>('[data-by]')];
+  const ends = () => {
+    btns[0].disabled = row.scrollLeft < 8;
+    btns[1].disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 8;
+  };
+  btns.forEach((b) => b.addEventListener('click', () => row.scrollBy({ left: Number(b.dataset.by) * Math.min(row.clientWidth * .8, 800), behavior: 'smooth' })));
+  row.addEventListener('scroll', ends, { passive: true });
+  addEventListener('resize', ends);
+  ends();
+  // Drag with a mouse. A drag never counts as a click.
+  let from = 0, start = 0, held = false, moved = false;
+  row.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button) return; held = true; moved = false; from = e.clientX; start = row.scrollLeft; });
+  addEventListener('pointermove', (e) => {
+    if (!held) return;
+    if (Math.abs(e.clientX - from) > 6) { moved = true; row.classList.add('drag'); }
+    if (moved) row.scrollLeft = start - (e.clientX - from);
+  });
+  addEventListener('pointerup', () => { held = false; row.classList.remove('drag'); });
+  row.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+</script>
+<style>
+  .rail { overflow: hidden; }
+  .top { display: grid; gap: 14px; margin-bottom: clamp(28px, 3.5vw, 56px); }
+  .ctl { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+  .ctl .link { margin-left: 12px; }
+  .ctl button { width: 52px; height: 52px; display: grid; place-items: center; border: 1px solid #8a9298; border-radius: 50%; background: none; cursor: pointer; transition: background-color .25s, color .25s, opacity .25s; }
+  .ctl button:hover:not(:disabled) { background: var(--ink); color: #fff; }
+  .ctl button:disabled { opacity: .35; cursor: default; }
+  .ctl path { fill: none; stroke: currentColor; stroke-width: 1.8; }
+  ul { display: flex; gap: clamp(14px, 1.8vw, 32px); overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: var(--pad); scroll-padding-inline: var(--pad); scrollbar-width: none; }
+  ul.drag { scroll-snap-type: none; cursor: grabbing; }
+  ul.drag a { pointer-events: none; }
+  li { flex: none; scroll-snap-align: start; --h: clamp(330px, 34vw, 580px); }
+  .open { height: var(--h); }
+  .in-pic { height: 100%; }
+  .wide .open { width: min(calc(var(--h) * 1.45), 84vw); }
+  .tall .open { width: calc(var(--h) * .8); }
+  a { display: block; text-decoration: none; }
+  h3 { margin-top: 16px; }
+  li p { margin-top: 3px; color: var(--soft); }
+  @media (min-width: 900px) { .top { grid-template-columns: 1.3fr 1fr; gap: 64px; align-items: end; } }
+</style>

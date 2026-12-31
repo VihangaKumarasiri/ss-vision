@@ -1,0 +1,18 @@
+---
+import Pic from './Pic.astro';
+const { href, label, name, pic } = Astro.props as { href: string; label: string; name: string; pic: string };
+---
+<a class="next dark" href={href} data-grow>
+  <div class="pic" data-pic><Pic name={pic} alt="" sizes="(min-width: 900px) 100vw, 160vw" /></div>
+  <span class="wrap"><span>{label}</span><b class="big">{name}</b></span>
+</a>
+<style>
+  .next { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: clamp(300px, 46vh, 520px); overflow: hidden; text-decoration: none; }
+  .pic { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  .pic :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+  .pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(12 15 19 / .82), rgb(12 15 19 / .25)); transition: opacity .6s; }
+  .next:hover .pic :global(img) { transform: scale(1.04); }
+  .next:hover .pic::after { opacity: .75; }
+  .next > span { display: grid; gap: 4px; width: 100%; padding-block: 32px clamp(28px, 4vw, 56px); }
+  .next:focus-visible { outline-offset: -6px; }
+</style>

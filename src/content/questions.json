@@ -1,0 +1,10 @@
+[
+  { "q": "What do I need to send for a price?", "a": "The type of work, your town and a photo of the place. Rough width and height help, but they do not need to be exact.", "confirmed": true, "home": true },
+  { "q": "Do you visit the site to measure?", "a": "Yes. We measure on site before we make anything.", "confirmed": false, "home": true },
+  { "q": "Do you take on building projects?", "a": "Yes. We work on larger buildings as well as single homes. Send the drawings and quantities with the form.", "confirmed": true, "home": true },
+  { "q": "Can I bring my own design?", "a": "Yes. Send a drawing or a photo and we work from it.", "confirmed": false, "home": true },
+  { "q": "How long does a job take?", "a": "It depends on the size and the design. We confirm the date with your quotation.", "confirmed": false, "home": true },
+  { "q": "Should I choose a sliding gate or a swing gate?", "a": "A swing gate needs clear, level space behind it. A sliding gate needs clear wall beside the entrance, at least as long as the gate. If you send a photo of both sides of the entrance, we can tell you which will fit.", "confirmed": true, "home": false },
+  { "q": "Is the design tool a final drawing?", "a": "No. It gives us your pattern, colour and size as a starting point. The final drawing follows the exact measurements of your entrance.", "confirmed": true, "home": false },
+  { "q": "Are the pictures on this site real projects?", "a": "Pictures marked as 3D visuals show designs, not finished jobs. Finished work is shown on the Projects page.", "confirmed": true, "home": false }
+]

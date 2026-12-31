@@ -1,0 +1,23 @@
+{
+  "name": "SS Vision",
+  "tagline": "Gates, window grills, railings and roofing in Sri Lanka",
+  "phone": null,
+  "whatsapp": null,
+  "email": null,
+  "address": null,
+  "hours": null,
+  "facts": [
+    { "label": "Years in business", "value": null },
+    { "label": "Projects completed", "value": null },
+    { "label": "Areas we work in", "value": null }
+  ],
+  "terms": [
+    { "label": "Cost of a quotation", "value": null },
+    { "label": "Quotation valid for", "value": null },
+    { "label": "Advance payment", "value": null },
+    { "label": "Balance due", "value": null },
+    { "label": "Ways to pay", "value": null },
+    { "label": "Cover after installation", "value": null }
+  ],
+  "companyProfile": null
+}

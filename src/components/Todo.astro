@@ -1,0 +1,5 @@
+---
+// Shows only in development, or when PUBLIC_SHOW_MARKERS=true.
+const show = import.meta.env.DEV || import.meta.env.PUBLIC_SHOW_MARKERS === 'true';
+---
+{show && <mark class="todo"><slot /></mark>}

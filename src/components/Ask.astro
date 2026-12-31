@@ -1,0 +1,26 @@
+---
+import Todo from './Todo.astro';
+interface Props { items: { q: string; a: string; confirmed: boolean }[]; openFirst?: boolean }
+const { items, openFirst = true } = Astro.props;
+---
+{items.map((q, i) => (
+  <details open={openFirst && i === 0}>
+    <summary>{q.q}</summary>
+    <p>{q.a} {!q.confirmed && <Todo>Client to confirm</Todo>}</p>
+  </details>
+))}
+<style>
+  details { border-top: 1px solid var(--line); }
+  details:last-of-type { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; padding-block: 20px; font-size: 1.1875rem; font-weight: 600; line-height: 1.4; list-style: none; display: flex; justify-content: space-between; gap: 24px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ''; flex: none; width: 16px; height: 16px; margin-top: 5px; background: linear-gradient(currentColor 0 0) 50% / 16px 2px no-repeat, linear-gradient(currentColor 0 0) 50% / 2px 16px no-repeat; transition: rotate .4s var(--ease); }
+  details[open] summary::after { rotate: 45deg; }
+  p { padding-bottom: 24px; color: var(--soft); }
+  /* The answer slides open where the browser can animate to its own height */
+  @supports (interpolate-size: allow-keywords) {
+    details { interpolate-size: allow-keywords; }
+    details::details-content { height: 0; overflow: clip; transition: height .45s var(--ease), content-visibility .45s allow-discrete; }
+    details[open]::details-content { height: auto; }
+  }
+</style>

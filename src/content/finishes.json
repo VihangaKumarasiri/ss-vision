@@ -1,0 +1,12 @@
+{
+  "title": "Colours and finishes | SS Vision",
+  "description": "See the same gate in black, deep green, grey and white, and learn how to choose a colour that suits your wall and your sun.",
+  "heading": "One gate, four colours",
+  "intro": "Nothing changes here except the paint. Notice how much of the house you see through each one.",
+  "advice": [
+    { "name": "Look at the wall first", "text": "Dark metal stands out on a pale wall. Metal close to the wall colour steps back." },
+    { "name": "Think about dust", "text": "Beside a busy road, mid greys hide dust better than black or white." },
+    { "name": "Match what stays", "text": "Window frames and roof edges are harder to repaint than a gate. Start from their colour." }
+  ],
+  "coating": null
+}

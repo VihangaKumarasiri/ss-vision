@@ -1,0 +1,36 @@
+---
+// One sentence that lights up as it is read, then the confirmed facts.
+import Todo from './Todo.astro';
+import { showMarkers } from '../lib';
+import site from '../content/site.json';
+const { text } = Astro.props as { text: string };
+const facts = site.facts.filter((x) => x.value || showMarkers);
+---
+<section class="section wrap said" aria-label="What SS Vision does">
+  <p class="big" data-said>{text}</p>
+  {facts.length > 0 && <dl>{facts.map((x) => <div><dt>{x.label}</dt><dd>{x.value ?? <Todo>To confirm</Todo>}</dd></div>)}</dl>}
+</section>
+<script>
+  import { still, track } from '../motion';
+  const p = document.querySelector<HTMLElement>('[data-said]');
+  if (p && !still) {
+    const words = p.textContent!.trim().split(/\s+/).map((w) => { const s = document.createElement('span'); s.textContent = w; return s; });
+    p.replaceChildren(...words.flatMap((w) => [w, ' ']));
+    p.classList.add('dim');
+    let lit = -1;
+    track(p, ({ y, height, screen }) => {
+      const n = Math.max(0, Math.min(words.length, Math.floor(((y + screen * .84) / (height + screen * .28)) * words.length)));
+      if (n !== lit) { lit = n; words.forEach((w, i) => w.classList.toggle('lit', i < n)); }
+    });
+  }
+</script>
+<style>
+  .big { max-width: 24ch; font-size: clamp(2rem, 1.3rem + 3vw, 4.5rem); line-height: 1.12; text-wrap: pretty; }
+  .dim :global(span) { color: #858d93; transition: color .4s; }
+  .dim :global(.lit) { color: var(--ink); }
+  dl { display: grid; gap: 0 48px; margin-top: clamp(48px, 5vw, 88px); }
+  dl > div { padding-block: 18px; border-top: 1px solid var(--line); }
+  dt { color: var(--soft); }
+  dd { font-size: var(--h2); font-weight: 500; letter-spacing: -.03em; line-height: 1.2; }
+  @media (min-width: 900px) { dl { grid-template-columns: repeat(3, 1fr); } }
+</style>

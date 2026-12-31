@@ -1,0 +1,48 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Lead from '../components/Lead.astro';
+import Pic from '../components/Pic.astro';
+import Quote from '../components/Quote.astro';
+import { image } from '../lib';
+import copy from '../content/buildings.json';
+const og = await getImage({ src: image('n_flats.jpg'), format: 'jpg', width: 1200, height: 630, fit: 'cover' });
+---
+<Base title={copy.title} description={copy.description} image={og.src} quoteHref="#quote">
+  <Lead pic="n_flats.jpg" alt="A five-storey apartment building at dusk with fine black balcony railings, window grills and a steel gate" title={copy.heading} text={copy.text} focus="50% 16%" />
+  <div class="wrap section parts">
+    <div class="open"><Pic name="n_flatup.jpg" alt="Looking up at rows of balcony railings above a steel entrance canopy" sizes="(min-width: 900px) 45vw, 100vw" /></div>
+    <div>
+      <p class="big">{copy.intro}</p>
+      <ul>{copy.parts.map((p) => <li><h2><a href={`/services/${p.slug}/`}>{p.name}</a></h2><p>{p.text}</p></li>)}</ul>
+    </div>
+  </div>
+  <section class="send section" aria-labelledby="send-h">
+    <div class="wrap">
+      <h2 id="send-h" data-rise>{copy.send.heading}</h2>
+      <dl>{copy.send.items.map((x) => <div><dt>{x.name}</dt><dd>{x.text}</dd></div>)}</dl>
+    </div>
+  </section>
+  <Quote {...copy.quote} place="building" guide={false} />
+</Base>
+<style>
+  .parts { display: grid; gap: 40px; }
+  .open { aspect-ratio: 4 / 5; }
+  .big { font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.5rem); line-height: 1.2; }
+  .parts ul { margin-top: 36px; }
+  .parts li { padding-block: 22px; border-top: 1px solid var(--line); }
+  .parts h2 { font-size: var(--h3); letter-spacing: -.02em; line-height: 1.25; }
+  .parts h2 a { text-underline-offset: 5px; text-decoration-thickness: 1px; }
+  .parts li p { margin-top: 6px; color: var(--soft); }
+  .send { background: var(--mist); }
+  dl { margin-top: 32px; }
+  dl > div { padding-block: 22px; border-top: 1px solid #b9c1c5; display: grid; gap: 4px; }
+  dt { font-size: var(--h3); font-weight: 500; }
+  dd { color: var(--soft); }
+  @media (min-width: 900px) {
+    .parts { grid-template-columns: 1fr 1.1fr; gap: clamp(56px, 7vw, 128px); align-items: center; }
+    .send .wrap { display: grid; grid-template-columns: 1fr 1.4fr; gap: 80px; }
+    dl { margin-top: 0; }
+    dl > div { grid-template-columns: 11rem 1fr; gap: 32px; padding-block: 28px; }
+  }
+</style>

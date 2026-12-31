@@ -1,0 +1,14 @@
+{
+  "name": "Stair railing with timber handrail",
+  "service": "railings",
+  "town": null,
+  "materials": null,
+  "summary": null,
+  "photos": [
+    {
+      "file": "stairs.jpg",
+      "alt": "Black stair railing with timber handrail"
+    }
+  ],
+  "sample": true
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Boundary railing panels",
+  "service": "railings",
+  "town": null,
+  "materials": null,
+  "summary": null,
+  "photos": [
+    {
+      "file": "fence.jpg",
+      "alt": "Black railing panels between white pillars"
+    }
+  ],
+  "sample": true
+}

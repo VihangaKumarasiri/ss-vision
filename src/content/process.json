@@ -1,0 +1,10 @@
+{
+  "confirmed": false,
+  "steps": [
+    { "name": "Send a photo or drawing", "text": "Send it with the form. Tell us your town and what you want made." },
+    { "name": "We measure", "text": "We visit, take the exact sizes and agree the design with you." },
+    { "name": "You get a price", "text": "A written quotation with the design, the colour and the date." },
+    { "name": "We make it", "text": "The metal is cut, welded and finished to your measurements." },
+    { "name": "We fit it", "text": "We install it and check it with you before we leave." }
+  ]
+}

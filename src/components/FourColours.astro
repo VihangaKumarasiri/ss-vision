@@ -1,0 +1,38 @@
+---
+// One house and one gate: each picture is clipped to its own quarter of the gate.
+import Pic from './Pic.astro';
+import { colours } from '../gate';
+const { style = 'slats', eager = false } = Astro.props as { style?: string; eager?: boolean };
+---
+<div class="one" data-paint>
+  {colours.map((c, i) => <Pic name={`g_${style}_${c.id}.jpg`} sizes="(min-width: 900px) 100vw, 170vw" eager={eager && i === 0} alt={i === 0 ? '3D visual of one gate painted in four colours, side by side: black, deep green, grey and white' : ''} />)}
+</div>
+<ul class="names">
+  {colours.map((c) => <li><i style={`background:${c.hex}`}></i><h3>{c.name}</h3><p>{c.note}</p></li>)}
+</ul>
+<script>
+  import { onView } from '../motion';
+  onView(document.querySelectorAll('[data-paint]'), (el) => el.classList.add('in'), '0px 0px -30% 0px');
+</script>
+<style>
+  .one { position: relative; aspect-ratio: 6 / 5; overflow: hidden; margin-inline: 12px; border-radius: var(--round); --a: 26.5%; --b: 48.3%; --c: 70%; }
+  .one :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 48% 100%; }
+  .one :global(picture:nth-child(2) img) { clip-path: inset(0 0 0 var(--a)); }
+  .one :global(picture:nth-child(3) img) { clip-path: inset(0 0 0 var(--b)); }
+  .one :global(picture:nth-child(4) img) { clip-path: inset(0 0 0 var(--c)); }
+  /* The paint goes on from the right, one colour after another */
+  :global(.moves) .one:not(.in) :global(picture:not(:first-child) img) { clip-path: inset(0 0 0 100%); }
+  .one :global(picture img) { transition: clip-path 1.3s var(--gate); }
+  .one :global(picture:nth-child(2) img) { transition-delay: .3s; }
+  .one :global(picture:nth-child(3) img) { transition-delay: .15s; }
+  .names { display: grid; padding: 8px var(--pad) 0; }
+  li { display: grid; grid-template-columns: 30px 6.5rem 1fr; gap: 14px; align-items: center; padding-block: 16px; border-bottom: 1px solid var(--line); }
+  i { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #8a9298; }
+  li p { font-size: 1rem; line-height: 1.4; color: var(--soft); }
+  @media (min-width: 900px) {
+    .one { aspect-ratio: 2 / 1; max-height: 92svh; margin-inline: 24px; --a: 33.6%; --b: 48.7%; --c: 63.9%; }
+    .names { grid-template-columns: repeat(4, 1fr); gap: 32px; padding-top: 28px; }
+    li { grid-template-columns: 30px 1fr; border: 0; padding: 0; align-content: start; }
+    li p { grid-column: 1 / -1; }
+  }
+</style>

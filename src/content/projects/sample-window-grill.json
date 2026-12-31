@@ -1,0 +1,18 @@
+{
+  "name": "Petal window grill",
+  "service": "grills",
+  "town": null,
+  "materials": null,
+  "summary": null,
+  "photos": [
+    {
+      "file": "n_grill.jpg",
+      "alt": "Petal-pattern window grill on a lit window at dusk"
+    },
+    {
+      "file": "grill.jpg",
+      "alt": "The same pattern from inside a room"
+    }
+  ],
+  "sample": true
+}
