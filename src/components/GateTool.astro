@@ -14,7 +14,7 @@ for (const s of styles) for (const c of colours) {
   thumbs[`${s.id}-${c.id}`] = (await getImage({ src, format: 'webp', quality: 60, width: 260 })).src;
 }
 const first = pics[`${initial.style}-${initial.colour}`];
-const wa = whatsappBase && `${whatsappBase}?text=${encodeURIComponent(`Hello SS Vision, I would like a price for this gate: ${gateText(initial)}.`)}`;
+const wa = whatsappBase && `${whatsappBase}?text=${encodeURIComponent(`Hello SS Vision, I would like a quotation for this gate: ${gateText(initial)}.`)}`;
 ---
 <form class="tool" data-gate data-pics={JSON.stringify(pics)} data-thumbs={JSON.stringify(thumbs)} data-wa={whatsappBase} action="/contact/" method="get">
   <figure class="photo">
@@ -22,7 +22,7 @@ const wa = whatsappBase && `${whatsappBase}?text=${encodeURIComponent(`Hello SS 
     <img src={first.src} srcset={first.srcset} sizes="(min-width: 1000px) 60vw, 100vw" width="1400" height="933" alt={`3D visual of a gate on a house: ${gateText(initial)}`} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" data-photo />
     <p class="sum glass" aria-live="polite" data-sum>{gateText(initial)}</p>
     </div>
-    <figcaption>3D visual. It shows pattern and colour. The drawing shows your size.</figcaption>
+    <figcaption>3D visual. The picture shows the pattern and colour. The drawing shows your dimensions.</figcaption>
   </figure>
 
   <div class="panel">
@@ -60,7 +60,7 @@ const wa = whatsappBase && `${whatsappBase}?text=${encodeURIComponent(`Hello SS 
     </div>
 
     <div class="go">
-      <button class="btn" type="submit">Get a price for this gate</button>
+      <button class="btn" type="submit">Request a quote for this gate</button>
       {wa && <a class="btn line" href={wa} data-gate-wa>Send on WhatsApp</a>}
     </div>
     <input type="hidden" name="gate" value={gateCode(initial)} data-code />
@@ -117,7 +117,7 @@ const wa = whatsappBase && `${whatsappBase}?text=${encodeURIComponent(`Hello SS 
     range('h').setAttribute('aria-valuetext', `${g.height.toFixed(1)} metres`);
     $<HTMLInputElement>('[data-code]')!.value = gateCode(g);
     const wa = $<HTMLAnchorElement>('[data-gate-wa]');
-    if (wa) wa.href = `${form.dataset.wa}?text=${encodeURIComponent(`Hello SS Vision, I would like a price for this gate: ${text}.`)}`;
+    if (wa) wa.href = `${form.dataset.wa}?text=${encodeURIComponent(`Hello SS Vision, I would like a quotation for this gate: ${text}.`)}`;
     return { g, text };
   }
 

@@ -5,19 +5,19 @@ import Pic from '../../components/Pic.astro';
 import Lead from '../../components/Lead.astro';
 import Next from '../../components/Next.astro';
 import Quote from '../../components/Quote.astro';
-import { image, projects, onlySamples } from '../../lib';
+import { image, kindsOf, projects, onlySamples } from '../../lib';
 import services from '../../content/services.json';
 
 export const getStaticPaths = () => services.map((s, i) => ({ params: { slug: s.slug }, props: { s, next: services[(i + 1) % services.length] } }));
 const { s, next } = Astro.props;
 const og = await getImage({ src: image(s.image), format: 'jpg', width: 1200, height: 630, fit: 'cover' });
-const done = projects.filter((p) => p.service === s.slug).slice(0, 3);
+const done = projects.filter((p) => kindsOf(p).includes(s.slug)).slice(0, 3);
 ---
-<Base title={s.title} description={`${s.summary} ${s.points.map((p) => p.name).join(', ')}. Send a photo and ask SS Vision for a price.`} image={og.src} quoteHref="#quote">
+<Base title={s.title} description={`${s.summary} ${s.points.map((p) => p.name).join(', ')}. Request a quotation from SS Vision.`} image={og.src} quoteHref="#quote">
   <article>
     <Lead pic={s.image} alt={s.alt} title={s.name} text={s.intro}>
       <div class="acts">
-        <a class="btn" href="#quote">Get a price</a>
+        <a class="btn" href="#quote">Request a quote</a>
         {s.slug === 'gates' && <a class="btn glass" href="/design-your-gate/">Design your gate</a>}
       </div>
     </Lead>
@@ -29,18 +29,18 @@ const done = projects.filter((p) => p.service === s.slug).slice(0, 3);
     <section class="wrap measure" aria-labelledby="m-h">
       <div class="open"><Pic name={s.more} alt={s.moreAlt} sizes="(min-width: 900px) 50vw, 100vw" /></div>
       <div class="list">
-        <h2 id="m-h" data-rise>What to measure</h2>
-        <p class="lede">Rough sizes are enough for a first price.</p>
+        <h2 id="m-h" data-rise>Dimensions we need</h2>
+        <p class="lede">Approximate dimensions are enough for an initial quotation.</p>
         <ul>{s.measure.map((m) => <li>{m}</li>)}</ul>
       </div>
     </section>
 
     <section class="section wrap done" aria-labelledby="d-h">
-      <h2 id="d-h" data-rise>{onlySamples ? 'Designs to start from' : 'Finished work'}</h2>
+      <h2 id="d-h" data-rise>{onlySamples ? 'Design references' : 'Projects'}</h2>
       <ul>{done.map((p) => <li><a href={`/projects/${p.slug}/`} data-grow><div class="open"><div data-pic><Pic name={p.photos[0].file} alt={p.photos[0].alt} sizes="(min-width: 900px) 30vw, 100vw" /></div></div><h3>{p.name}</h3>{p.sample && <p>3D visual</p>}</a></li>)}</ul>
     </section>
   </article>
-  <Quote heading="Ask for a price" text="Send a photo of the place and rough sizes. We will reply to the phone number you give." work={s.slug} guide={s.slug === 'gates'} />
+  <Quote heading="Request a quotation" text="Send a drawing or photograph with approximate dimensions. We will respond on the phone number you provide." work={s.slug} guide={s.slug === 'gates'} />
   <Next href={`/services/${next.slug}/`} label="Next" name={next.name} pic={next.image} />
 </Base>
 <style>

@@ -1,0 +1,20 @@
+---
+// Quality and safety. Hidden until the company confirms how it works.
+import Sample from './Sample.astro';
+import { company } from '../lib';
+---
+{company.quality.length > 0 && (
+  <section class="section dark care" aria-labelledby="care-h">
+    <div class="wrap">
+      <h2 id="care-h" data-rise>Quality and safety</h2>
+      <ul>{company.quality.map((q) => <li><h3>{q.name}</h3><p>{q.text}</p></li>)}</ul>
+      <Sample text="Sample quality and safety details" />
+    </div>
+  </section>
+)}
+<style>
+  ul { display: grid; margin-block: 36px 24px; }
+  li { padding-block: 24px; border-top: 1px solid #3a4248; }
+  li p { margin-top: 8px; color: var(--haze); }
+  @media (min-width: 900px) { ul { grid-template-columns: repeat(3, 1fr); gap: clamp(36px, 4vw, 72px); margin-block: 64px 32px; } }
+</style>

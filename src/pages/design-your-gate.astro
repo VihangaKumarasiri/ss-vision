@@ -6,12 +6,12 @@ import Quote from '../components/Quote.astro';
 import { image } from '../lib';
 const og = await getImage({ src: image('g_lattice_black.jpg'), format: 'jpg', width: 1200, height: 630, fit: 'cover' });
 ---
-<Base title="Design your gate | SS Vision" description="Choose a gate pattern and colour, set the width and height of your entrance, and see it drawn to scale. Then send it to SS Vision for a price." image={og.src} quoteHref="#quote" plain>
+<Base title="Design your gate | SS Vision" description="Choose a gate pattern and colour, set the width and height of your entrance, and see it drawn to scale. Then send it to SS Vision for a quotation." image={og.src} quoteHref="#quote" plain>
   <div class="tool">
-    <div class="wrap top"><h1 data-rise>Design your gate</h1><p class="lede">Choose a pattern and a colour, then set the size of your entrance. The link in your browser keeps your design, so you can share it at home.</p></div>
+    <div class="wrap top"><h1 data-rise>Design your gate</h1><p class="lede">Select a pattern and finish, then set the dimensions of your entrance. Your design is saved in the page link, so it is easy to share.</p></div>
     <GateTool eager />
   </div>
-  <Quote heading="Get a price for it" text="Press the price button above and your design goes into this form. Add a photo of the entrance if you have one." />
+  <Quote heading="Request a quotation" text="Use the button above to add your design to this form. A photograph of the entrance helps us quote accurately." />
 </Base>
 <style>
   .tool { padding-bottom: 88px; }

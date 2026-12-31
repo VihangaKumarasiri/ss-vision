@@ -1,10 +1,25 @@
 {
   "confirmed": false,
   "steps": [
-    { "name": "Send a photo or drawing", "text": "Send it with the form. Tell us your town and what you want made." },
-    { "name": "We measure", "text": "We visit, take the exact sizes and agree the design with you." },
-    { "name": "You get a price", "text": "A written quotation with the design, the colour and the date." },
-    { "name": "We make it", "text": "The metal is cut, welded and finished to your measurements." },
-    { "name": "We fit it", "text": "We install it and check it with you before we leave." }
+    {
+      "name": "Share your drawings",
+      "text": "Send drawings or photographs of the site, with the location and the scope of work."
+    },
+    {
+      "name": "Site measurement",
+      "text": "We visit the site, take exact dimensions and agree the design with you."
+    },
+    {
+      "name": "Written quotation",
+      "text": "You receive a quotation that sets out the design, the finish and the delivery date."
+    },
+    {
+      "name": "Fabrication",
+      "text": "Each piece is cut, welded and finished to the approved drawings."
+    },
+    {
+      "name": "Installation and handover",
+      "text": "We install the work and inspect it with you before handover."
+    }
   ]
 }

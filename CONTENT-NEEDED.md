@@ -17,9 +17,23 @@ page in a yellow marker. In the live build, missing facts are hidden, not guesse
 ## Real numbers only
 | What | Where |
 |---|---|
-| Years in business | `site.json` > `facts` |
 | Projects completed | `site.json` > `facts` |
-| Areas served | `site.json` > `facts` |
+| Number of clients | `site.json` > `facts` |
+| Larger buildings completed | `site.json` > `facts` |
+| Years in business | `site.json` > `facts` |
+| Client names you may publish | `site.json` > `clients` |
+| Client comments, with permission | `site.json` > `reviews` |
+| Registered company name | `company.json` > `legalName` |
+| Company, contractor and VAT registration numbers, insurance | `company.json` > `registrations` |
+| Certificates, if you have any | Send copies and we will add them |
+| What customers can count on, in your words | `company.json` > `strengths` |
+| How you check quality and keep sites safe | `company.json` > `quality` |
+| Projects in progress you may publish | `company.json` > `ongoing` |
+| Job openings | `company.json` > `jobs` |
+| Social media pages | `company.json` > `social` |
+
+The numbers, clients, reviews, terms and projects seen in the demonstration version are
+invented. They are in `sample-data.json` and every one must be replaced.
 
 ## Quotation and payment terms
 All in `site.json` > `terms`: cost of a quotation, how long it is valid, advance,
@@ -43,12 +57,12 @@ balance, ways to pay, cover after installation.
 - The gate tool limits: 2 to 6 m wide, 1.2 to 2.6 m high.
 
 ## Pictures
-Every picture on the site now is a 3D visual made for this design, and is labelled
-as one. None shows a finished SS Vision job. Real photos should replace them, starting
+The sample projects use stock photos (`src/assets/PHOTO-CREDITS.md`). Every other picture
+is a 3D visual made for this design. Both are labelled. None shows a finished SS Vision job. Real photos should replace them, starting
 with the four service pages and the Projects page.
 
 ## Also needed
-- Company profile PDF: put it in `public/` and add its path to `site.json` > `companyProfile`.
+- Company profile: the site makes one from your facts. If you have your own PDF, put it in `public/` and add its path to `site.json` > `companyProfile`.
 - Who started the company, when, and where the workshop is (`about.json` > `story`).
 - Who the customer meets (`about.json` > `team`).
 - Someone at SS Vision to read and approve the Privacy page.

@@ -3,19 +3,20 @@ import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import FourColours from '../components/FourColours.astro';
 import Todo from '../components/Todo.astro';
-import { image, showMarkers } from '../lib';
-import copy from '../content/finishes.json';
+import Sample from '../components/Sample.astro';
+import { finishes as copy, image, showMarkers } from '../lib';
 const og = await getImage({ src: image('g_slats_green.jpg'), format: 'jpg', width: 1200, height: 630, fit: 'cover' });
 ---
 <Base title={copy.title} description={copy.description} image={og.src} plain>
   <div class="wrap head"><h1 data-rise>{copy.heading}</h1><p class="lede">{copy.intro}</p></div>
   <FourColours eager />
-  <p class="wrap visual">3D visual. Colours look a little different on every screen, so choose the final one from a painted piece.</p>
+  <p class="wrap visual">3D visual. Colours vary between screens, so confirm the final choice from a painted sample.</p>
   <div class="section wrap body">
     <div>
-      <h2 class="big" data-rise>How to choose</h2>
+      <h2 class="big" data-rise>Choosing a finish</h2>
       {(copy.coating || showMarkers) && <p class="lede">{copy.coating ?? <Todo>What coating do you use, and how is it applied?</Todo>}</p>}
-      <div class="acts"><a class="btn" href="/design-your-gate/">Try a colour on your gate</a></div>
+      <Sample text="Sample coating details" />
+      <div class="acts"><a class="btn" href="/design-your-gate/">Try a finish on your gate</a></div>
     </div>
     <ul>{copy.advice.map((a) => <li><h3>{a.name}</h3><p>{a.text}</p></li>)}</ul>
   </div>

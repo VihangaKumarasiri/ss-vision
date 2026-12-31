@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Sample from '../components/Sample.astro';
+import { company, demo, site, whatsapp } from '../lib';
+const { jobs } = company;
+const apply = (job: string) => (site.email && !demo ? `mailto:${site.email}?subject=${encodeURIComponent(`Job: ${job}`)}` : whatsapp(`Hello SS Vision, I would like to apply for this job: ${job}.`)) ?? '/contact/';
+---
+<Base title="Careers | SS Vision" description="Careers at SS Vision, fabricating and installing railings, window grills, gates and steel roofing in Sri Lanka." plain noindex={!jobs.length}>
+  <div class="wrap page">
+    <h1 data-rise>Careers</h1>
+    {jobs.length ? <p class="lede">Join the teams that fabricate and install metalwork for buildings in Sri Lanka.</p> : <p class="lede">There are no open positions at present.</p>}
+    <Sample text="Sample jobs. These are not real openings." />
+    <ul>{jobs.map((j) => <li><div><h2>{j.title}</h2><p class="where">{j.place}</p></div><p>{j.text}</p><a class="btn line" href={apply(j.title)} aria-label={`Apply: ${j.title}`}>Apply</a></li>)}</ul>
+  </div>
+</Base>
+<style>
+  .page { padding-block: calc(var(--header) + 40px) var(--gap); }
+  .lede { margin-block: 14px 12px; }
+  ul { margin-top: 36px; }
+  li { display: grid; gap: 14px; justify-items: start; padding-block: 28px; border-top: 1px solid var(--line); }
+  h2 { font-size: var(--h3); line-height: 1.25; letter-spacing: -.015em; }
+  .where { color: var(--soft); }
+  @media (min-width: 900px) { .page { padding-top: calc(var(--header) + 64px); } li { grid-template-columns: 1fr 1.4fr auto; gap: 48px; align-items: center; padding-block: 36px; } }
+</style>

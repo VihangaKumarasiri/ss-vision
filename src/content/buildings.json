@@ -1,30 +1,58 @@
 {
   "title": "Metalwork for building projects | SS Vision",
-  "description": "Gates, window grills, railings and steel roofing for building projects in Sri Lanka. Send your drawings and quantities to SS Vision and ask for a price.",
-  "heading": "Metalwork for building projects",
-  "text": "Railings on every floor, grills on every window, one gate at the front. Send the drawings and we price them together.",
+  "description": "Railings, window grills, gates and steel roofing for commercial and residential developments in Sri Lanka. Send your drawings and quantities for a quotation.",
+  "heading": "Commercial and residential projects",
+  "text": "Railings, grills, gates and roofing, priced from your drawings as a single package.",
   "home": {
-    "heading": "From one house to a whole building",
-    "text": "We take on larger work as well as single homes. Send the drawings and quantities, and ask for one price."
+    "heading": "Equipped for large-scale projects",
+    "text": "Consistent detailing on every floor and one quotation for the complete metalwork package."
   },
-  "intro": "A building repeats the same details many times. Getting the first one right matters, because every floor after it follows.",
+  "intro": "On a large building, one detail is repeated hundreds of times. We settle that detail with you first, then hold it from the ground floor to the roof.",
   "parts": [
-    { "slug": "railings", "name": "Railings", "text": "For balconies, staircases and corridors, in one design from the ground floor to the top." },
-    { "slug": "grills", "name": "Window grills", "text": "One pattern, sized to each window in your schedule." },
-    { "slug": "gates", "name": "Gates and boundary panels", "text": "Vehicle gates, side gates and the panels between the pillars, made to match." },
-    { "slug": "roofing", "name": "Steel roofing", "text": "Canopies over entrances, cover for parking, and roof frames." }
+    {
+      "slug": "railings",
+      "name": "Railings",
+      "text": "Balconies, staircases and corridors, detailed consistently from the ground floor to the top."
+    },
+    {
+      "slug": "grills",
+      "name": "Window grills",
+      "text": "One pattern, sized to each opening in your window schedule."
+    },
+    {
+      "slug": "gates",
+      "name": "Gates and boundary panels",
+      "text": "Vehicle gates, pedestrian gates and boundary panels in a matching design."
+    },
+    {
+      "slug": "roofing",
+      "name": "Steel roofing",
+      "text": "Entrance canopies, covered parking and structural roof frames."
+    }
   ],
   "send": {
-    "heading": "What to send us",
+    "heading": "What we need to quote",
     "items": [
-      { "name": "Drawings", "text": "Plans and elevations as a PDF. Photos are fine if the building is already up." },
-      { "name": "Quantities", "text": "Number of floors, windows and balconies, or a bill of quantities if you have one." },
-      { "name": "Location", "text": "The town, and how a lorry reaches the site." },
-      { "name": "Dates", "text": "When the site will be ready to measure, and when you need the work finished." }
+      {
+        "name": "Drawings",
+        "text": "Plans and elevations in PDF. Photographs are sufficient if the building is already standing."
+      },
+      {
+        "name": "Quantities",
+        "text": "The number of floors, windows and balconies, or a bill of quantities where available."
+      },
+      {
+        "name": "Location",
+        "text": "The project address and the access available for deliveries."
+      },
+      {
+        "name": "Programme",
+        "text": "When the site will be ready for measurement, and your target completion date."
+      }
     ]
   },
   "quote": {
-    "heading": "Send us your drawings",
-    "text": "Tell us what the building needs and how much of it. If you have several drawings, send the main one here and we will ask for the rest."
+    "heading": "Request a quotation",
+    "text": "Tell us the scope and quantities for your building. If you have several drawings, attach the main one and we will request the rest."
   }
 }

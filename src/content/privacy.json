@@ -2,8 +2,8 @@
   "title": "Privacy | SS Vision",
   "description": "What SS Vision does with the details you send through this website.",
   "sections": [
-    { "name": "What we collect", "text": "When you send the quotation form we receive your name, phone number, town, the work you need, any message you write, whether it is for a home or a building project, and a photo or drawing if you add one. If you designed a gate, we also receive the pattern, colour and size." },
-    { "name": "Why we use it", "text": "To answer you, prepare a price and arrange a visit. We do not use it for anything else." },
+    { "name": "What we collect", "text": "When you send the quotation form we receive your name, phone number, town, your email address and company if you give them, the work you need, any message you write, whether it is for a home or a building project, and a photo or drawing if you add one. If you designed a gate, we also receive the pattern, colour and size." },
+    { "name": "Why we use it", "text": "To answer you, prepare a quotation and arrange a site visit. We do not use it for anything else." },
     { "name": "Who handles it", "text": "The website runs on Cloudflare, which also checks that the form is not being sent by a robot. Your request reaches us by email through a service called Resend. If you use WhatsApp, WhatsApp's own privacy terms apply." },
     { "name": "Cookies", "text": "This website does not set advertising or tracking cookies." },
     { "name": "Your choice", "text": "You can ask us to show you, correct or delete what you sent. Contact us and tell us the phone number you used." }

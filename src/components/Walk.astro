@@ -1,36 +1,44 @@
 ---
-// The opening: scrolling opens the gate and walks up to the house. Every frame is a 3D visual.
+// The opening: scrolling opens the gate and walks up to the building. Every frame is a 3D visual.
+// The frames hold everything but the two gate leaves. The script turns those itself, so they move with every pixel of scroll.
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import copy from '../content/home.json';
+import openWide from '../assets/opening-wide.jpg';
+import openTall from '../assets/opening-tall.jpg';
+import leaf from '../assets/gate-leaf.png';
 
 const all = import.meta.glob<{ default: ImageMetadata }>('../assets/walk/*.jpg', { eager: true });
 const set = async (kind: string, width: number, quality: number) => Promise.all(Object.keys(all).filter((k) => k.includes(`/${kind}`)).sort()
   .map(async (k) => (await getImage({ src: all[k].default, format: 'webp', width, quality })).src));
-const wide = await set('L', 1536, 62), tall = await set('P', 720, 58);
-const first = (kind: string, widths: number[]) => getImage({ src: all[`../assets/walk/${kind}00.jpg`].default, format: 'avif', widths, quality: 58 });
-const w0 = await first('L', [1024, 1536]), t0 = await first('P', [480, 720]);
+// Every frame in a few sizes. The script picks one set for the real pixels of the screen.
+const sets = async (kind: string, sizes: [number, number][]) => JSON.stringify(Object.fromEntries(await Promise.all(sizes.map(async ([w, q]) => [w, await set(kind, w, q)]))));
+const wide = await sets('L', [[1536, 62], [1920, 68], [2560, 64]]), tall = await sets('P', [[720, 60], [1080, 62]]);
+const first = (src: ImageMetadata, widths: number[]) => getImage({ src, format: 'avif', widths, quality: 58 });
+const w0 = await first(openWide, [1024, 1536, 1920, 2560]), t0 = await first(openTall, [480, 720, 1080]);
+const gate = await Promise.all([700, 1400].map(async (width) => (await getImage({ src: leaf, format: 'webp', width, quality: 80 })).src));
 const { hero } = copy;
 ---
-<section class="walk dark" data-walk data-wide={wide.join(' ')} data-tall={tall.join(' ')} aria-labelledby="hero-h">
+<section class="walk dark" data-walk data-wide={wide} data-tall={tall} data-leaf={gate.join(' ')} aria-labelledby="hero-h">
   <div class="hold">
     <div class="stage">
       <picture>
         <source media="(orientation: portrait)" type="image/avif" srcset={t0.srcSet.attribute} sizes="max(100vw, 57vh)" />
         <source type="image/avif" srcset={w0.srcSet.attribute} sizes="max(100vw, 178vh)" />
-        <img src={wide[0]} width="1536" height="864" alt="A house at dusk behind a petal-pattern steel gate, its shadow falling across the road" fetchpriority="high" decoding="async" />
+        <img src={w0.src} width="2560" height="1440" alt="A five-storey building at dusk with furnished, lit rooms behind black steel balcony railings, and a petal-pattern gate at the front" fetchpriority="high" decoding="async" />
       </picture>
       <canvas aria-hidden="true"></canvas>
-      <ul class="spots" aria-label="Metalwork on this house">
+      <canvas aria-hidden="true"></canvas>
+      <ul class="spots" aria-label="Metalwork on this building">
         {hero.spots.map((s) => <li class={s.slug}><a class="glass" href={`/services/${s.slug}/`}><i></i>{s.name}</a></li>)}
       </ul>
     </div>
     <div class="say">
       <h1 id="hero-h">{hero.heading.map((l) => <><span><b>{l}</b></span>{" "}</>)}</h1>
-      <p>{hero.text}</p>
+      <p>{hero.text}<span class="more">{hero.textMore}</span>.</p>
       <div class="acts">
-        <a class="btn lamp" href="#quote">Get a price</a>
-        <a class="btn glass" href="#gate">Design your gate</a>
+        <a class="btn main" href="#quote">Request a quote</a>
+        <a class="btn glass" href="/projects/">View projects</a>
       </div>
     </div>
     <p class="inside big" data-inside>{hero.inside}</p>
@@ -41,28 +49,89 @@ const { hero } = copy;
 <script>
   import { still, track } from '../motion';
   const sec = document.querySelector<HTMLElement>('[data-walk]')!;
-  const canvas = sec.querySelector('canvas')!, ctx = canvas.getContext('2d', { alpha: false })!;
+  const [canvas, front] = sec.querySelectorAll('canvas'), ctx = canvas.getContext('2d', { alpha: false })!;
+  let gl: WebGL2RenderingContext | null = null; // made with the first frames, so it does not slow the page down while it opens
   const stand = matchMedia('(orientation: portrait)');
   const link = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   const light = !!link?.saveData || /2g|3g/.test(link?.effectiveType ?? '');
 
-  if (!still) {
+  // Without 3D drawing, the opening stays a picture.
+  if (!still && 'WebGL2RenderingContext' in window) {
     sec.classList.add('live');
     const lite = () => document.documentElement.classList.contains('lite');
-    const NEAR = lite() ? 3 : 7; // frames kept ready on each side of the current one
+    let near = 4, size = 0; // frames kept ready on each side of the current one, and the width of the set in use
     let urls: string[] = [], files: (Blob | undefined)[] = [], run = 0;
-    let ready = new Map<number, ImageBitmap>(), busy = new Set<number>(), shown = -1, now = 0, goal = 0, moving = false;
+    let ready = new Map<number, ImageBitmap>(), busy = new Set<number>(), shown = -1, drawn = -1, fresh = false, last = 0, now = 0, goal = 0, moving = false;
+
+    /** The two gate leaves: one picture on two doors, turned on their hinges in real perspective. */
+    let turn: WebGLUniformLocation | null, view: WebGLUniformLocation | null, lens: WebGLUniformLocation | null, side: WebGLUniformLocation | null, glow: WebGLUniformLocation | null, hung = false;
+    function hang(picture: ImageBitmap) {
+      const program = gl!.createProgram()!;
+      for (const [type, code] of [[gl!.VERTEX_SHADER, `#version 300 es
+        uniform vec2 turn; uniform vec4 view; uniform vec2 lens; uniform float side; out vec2 uv; flat out float face;
+        void main() {
+          uv = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+          float r = uv.x * ${LEAF[0]}, z = mix(${LEAF[2]}, ${LEAF[1]}, uv.y);
+          // Eight sheets from back to front give the bars their depth
+          float deep = .015 - .03 * float(gl_InstanceID) / 7., d = r * turn.y + deep * turn.x - view.y;
+          float x = side * (r * turn.x - deep * turn.y - ${HINGE.toFixed(3)}) - view.x;
+          face = float(gl_InstanceID == 7);
+          gl_Position = vec4(2. * x * lens.x - 2. * view.z * d, 2. * (z - ${EYE}) * lens.y + 2. * view.w * d, 0., d);
+        }`], [gl!.FRAGMENT_SHADER, `#version 300 es
+        precision highp float; uniform sampler2D leaf; uniform float glow; in vec2 uv; flat in float face; out vec4 color; 
+        void main() { vec2 rim = clamp(min(uv, 1. - uv) / fwidth(uv) + .5, 0., 1.); color = texture(leaf, uv);
+          // The open gate turns its face to the light of the house
+          color.rgb += vec3(.8, .68, .5) * color.a * glow * face * mix(1., .55, uv.y); color *= rim.x * rim.y; }`]] as const) {
+        const shader = gl!.createShader(type)!; gl!.shaderSource(shader, code); gl!.compileShader(shader); gl!.attachShader(program, shader);
+      }
+      gl!.linkProgram(program); gl!.useProgram(program);
+      [turn, view, lens, side, glow] = ['turn', 'view', 'lens', 'side', 'glow'].map((n) => gl!.getUniformLocation(program, n));
+      gl!.bindTexture(gl!.TEXTURE_2D, gl!.createTexture());
+      gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, picture);
+      gl!.generateMipmap(gl!.TEXTURE_2D);
+      gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MIN_FILTER, gl!.LINEAR_MIPMAP_LINEAR);
+      for (const wrap of [gl!.TEXTURE_WRAP_S, gl!.TEXTURE_WRAP_T]) gl!.texParameteri(gl!.TEXTURE_2D, wrap, gl!.CLAMP_TO_EDGE);
+      const fine = gl!.getExtension('EXT_texture_filter_anisotropic');
+      if (fine) gl!.texParameterf(gl!.TEXTURE_2D, fine.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+      gl!.enable(gl!.BLEND); gl!.blendFunc(gl!.ONE, gl!.ONE_MINUS_SRC_ALPHA);
+      hung = true;
+    }
+    function swing(e: Eye, t: number) {
+      if (front.width !== canvas.width || front.height !== canvas.height) { front.width = canvas.width; front.height = canvas.height; gl!.viewport(0, 0, front.width, front.height); }
+      const a = up((t - .2) / .64) * 94 * Math.PI / 180;
+      gl!.clear(gl!.COLOR_BUFFER_BIT);
+      gl!.uniform2f(turn, Math.cos(a), Math.sin(a)); gl!.uniform4f(view, e.x, e.y, e.sx, e.sy); gl!.uniform2f(lens, e.s, e.s * e.a); gl!.uniform1f(glow, .8 * (1 - (1 - Math.max(0, t - .53) / .47) ** 2));
+      for (const s of [1, -1]) { gl!.uniform1f(side, s); gl!.drawArraysInstanced(gl!.TRIANGLE_STRIP, 0, 4, 8); }
+    }
+    let picture: Promise<Blob> | undefined;
+    const door = async () => {
+      gl ??= front.getContext('webgl2', { antialias: false, depth: false });
+      if (!gl) { sec.classList.remove('live'); return; }
+      hang(await createImageBitmap(await (picture ??= fetch(sec.dataset.leaf!.split(' ')[light || lite() || stand.matches ? 0 : 1]).then((r) => r.blob())), { premultiplyAlpha: 'premultiply' }));
+    };
+    front.addEventListener('webglcontextlost', (e) => { e.preventDefault(); hung = false; });
+    front.addEventListener('webglcontextrestored', async () => { front.width = 0; await door(); fresh = true; draw(); });
 
     /** First and last, then halves, quarters and so on, so the walk works before everything has arrived. */
     const order = (n: number) => {
       const out: number[] = [];
       for (const step of [n - 1, 8, 4, 2, 1]) for (let i = n - 1; i >= 0; i -= step) if (!out.includes(i)) out.push(i);
-      return light ? [n - 1, 0, Math.round(n / 3), Math.round(n / 2)] : lite() ? out.filter((i) => i % 2 === 0 || i === n - 1) : out;
+      return light ? out.slice(0, 5) : lite() ? out.filter((i) => i % 2 === 0 || i === n - 1) : out;
     };
+    const kinds = { tall: JSON.parse(sec.dataset.tall!) as Record<string, string[]>, wide: JSON.parse(sec.dataset.wide!) as Record<string, string[]> };
+    /** The smallest set that fills the real pixels of this screen. Slow phones and connections get the smallest one, slow computers never the largest. */
+    function pick() {
+      const all = kinds[stand.matches ? 'tall' : 'wide'], widths = Object.keys(all).map(Number).sort((a, b) => a - b);
+      const need = sec.querySelector<HTMLElement>('.stage')!.clientWidth * devicePixelRatio * .92;
+      const width = light || lite() && stand.matches ? widths[0] : widths.find((w) => w >= (lite() ? Math.min(need, 1920) : need)) ?? widths[widths.length - 1];
+      return { width, urls: all[width] };
+    }
     async function load() {
-      const me = ++run, set = urls = (stand.matches ? sec.dataset.tall! : sec.dataset.wide!).split(' ');
+      const choice = pick(), me = ++run, set = urls = choice.urls;
+      size = choice.width; near = lite() ? 2 : size > (stand.matches ? 720 : 1536) ? 3 : 4;
       const mine = files = new Array(set.length);
-      ready.forEach((b) => b.close()); ready = new Map(); busy = new Set(); shown = -1;
+      ready.forEach((b) => b.close()); ready = new Map(); busy = new Set(); shown = -1; drawn = -1;
+      if (!hung) await door();
       const queue = order(set.length);
       await Promise.all([0, 1, 2].map(async () => {
         for (let i = queue.shift(); i !== undefined && me === run; i = queue.shift()) {
@@ -74,31 +143,93 @@ const { hero } = copy;
     /** Unpack the frames around the current one away from the main thread, two at a time, and let far ones go. */
     function prepare() {
       const here = at(), me = run;
-      for (const [i, b] of ready) if (Math.abs(i - here) > NEAR + 3 && i !== shown) { b.close(); ready.delete(i); }
-      const want = files.map((f, i) => (f && !ready.has(i) && !busy.has(i) && Math.abs(i - here) <= NEAR ? i : -1)).filter((i) => i >= 0).sort((a, b) => Math.abs(a - here) - Math.abs(b - here));
+      for (const [i, b] of ready) if (Math.abs(i - here) > near + 2 && i !== shown) { b.close(); ready.delete(i); }
+      const want = files.map((f, i) => (f && !ready.has(i) && !busy.has(i) && Math.abs(i - here) <= near ? i : -1)).filter((i) => i >= 0).sort((a, b) => Math.abs(a - here) - Math.abs(b - here));
       while (busy.size < 2 && want.length) {
         const i = want.shift()!; busy.add(i);
-        createImageBitmap(files[i]!).then((b) => { if (me !== run) return b.close(); ready.set(i, b); busy.delete(i); if (!moving) draw(); prepare(); }, () => busy.delete(i));
+        createImageBitmap(files[i]!).then((b) => { if (me !== run) return b.close(); ready.set(i, b); busy.delete(i); fresh = true; if (!moving) draw(); prepare(); }, () => busy.delete(i));
       }
     }
-    function draw() {
-      const want = at();
-      let best = -1;
-      for (const i of ready.keys()) if (best < 0 || Math.abs(i - want) < Math.abs(best - want)) best = i;
-      if (best < 0 || best === shown) return;
-      const b = ready.get(best)!;
-      if (canvas.width !== b.width || canvas.height !== b.height) { canvas.width = b.width; canvas.height = b.height; }
-      ctx.drawImage(b, 0, 0);
-      canvas.classList.add('drawn');
-      shown = best;
+    // The camera and the gate of the 3D scene, in metres. The frames were made from these same numbers.
+    const up = (t: number) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+    const EYE = 1.6, HINGE = 2.9, LEAF = [2.894, .05, 2.35], FRONT = -.25, HOUSE = 7.5;
+    interface Eye { x: number; y: number; s: number; a: number; sx: number; sy: number }
+    const eye = (f: number): Eye => {
+      const t = f / (urls.length - 1), tall = stand.matches, q = .55 * t + .45 * up(t), m = (a: number, b: number) => a + (b - a) * q;
+      const lens = (tall ? m(46, 54) : m(68, 75)) * Math.PI / 360;
+      return { x: tall ? m(0, -.1) : m(-.8, 0), y: 6 - 27 * ((tall ? 10.3 : 8.3) / 27) ** q, s: .5 / Math.tan(lens), a: canvas.width / canvas.height, sx: tall ? 0 : m(-.17, 0), sy: tall ? m(-.24, -.2) : m(-.36, -.26) };
+    };
+    /** Places frame i as the camera sees it from `to`, exact for things at depth y. */
+    function fit(i: number, to: Eye, y: number, fill = false) {
+      const from = eye(i), w = canvas.width, h = canvas.height, a = from.s / (y - from.y), b = to.s / (y - to.y);
+      let r = b / a; if (fill) r = Math.max(1, Math.min(1.3, r));
+      let left = (.5 - to.x * b - to.sx - (.5 - from.x * a - from.sx) * r) * w, top = (.5 - to.sy - (.5 - from.sy) * r) * h;
+      if (fill) { left = Math.min(0, Math.max(w - w * r, left)); top = Math.min(0, Math.max(h - h * r, top)); }
+      return { left, top, r };
     }
-    function tick() {
-      now += (goal - now) * .3;
-      if (Math.abs(goal - now) < .002) now = goal;
+    type Fit = ReturnType<typeof fit>;
+    const put = (i: number, p: Fit) => ctx.drawImage(ready.get(i)!, p.left, p.top, canvas.width * p.r, canvas.height * p.r);
+    /** The next frame does not reach the edges of the screen yet, so it fades out towards them instead of ending in a line. */
+    function soften(i: number, p: Fit, alpha: number) {
+      const w = canvas.width, h = canvas.height, steps = 12, wide = w * .1, b = ready.get(i)!;
+      const part = (x0: number, y0: number, x1: number, y1: number) => { if (x1 > x0 && y1 > y0) ctx.drawImage(b, (x0 - p.left) / p.r, (y0 - p.top) / p.r, (x1 - x0) / p.r, (y1 - y0) / p.r, x0, y0, x1 - x0, y1 - y0); };
+      const gap = [p.left, p.top, w - p.left - w * p.r, h - p.top - h * p.r].map((g) => Math.max(0, g));
+      /** The edges of ring n, in whole pixels. A side the frame already reaches does not fade. */
+      const ring = (n: number) => gap.map((g) => g < .5 ? 0 : Math.ceil(g + wide * n / steps));
+      for (let n = 0; n < steps; n++) {
+        const [l, t, r, d] = ring(n), [il, it, ir, id] = ring(n + 1);
+        ctx.globalAlpha = alpha * (n + .5) / steps;
+        part(l, t, w - r, it); part(l, h - id, w - r, h - d); part(l, it, il, h - id); part(w - ir, it, w - r, h - id);
+      }
+      const [l, t, r, d] = ring(steps); ctx.globalAlpha = alpha; part(l, t, w - r, h - d); ctx.globalAlpha = 1;
+    }
+    /** The outline of the front wall and pillars, seen from e and then moved by p. */
+    function wall(e: Eye, p: Fit = { left: 0, top: 0, r: 1 }) {
+      const w = canvas.width, h = canvas.height, shape = new Path2D();
+      for (const side of [-1, 1]) {
+        [[2.918, .36, -.1], [2.918, .36, 2.7], [2.918, -.36, 2.703], [3.665, -.36, 2.703], [3.665, -.36, 2.203], [24, -.18, 2.203], [24, -.18, -.1], [2.918, -.36, -.1]].forEach(([x, y, z], n) => {
+          const k = e.s / (y - e.y), px = (.5 + (side * x - e.x) * k - e.sx) * w * p.r + p.left, py = (.5 - (z - EYE) * k * e.a - e.sy) * h * p.r + p.top;
+          if (n) shape.lineTo(px, py); else shape.moveTo(px, py);
+        });
+        shape.closePath();
+      }
+      return shape;
+    }
+    const inside = (shape: Path2D, rule: CanvasFillRule, run: () => void) => { ctx.save(); ctx.clip(shape, rule); run(); ctx.restore(); };
+    function draw() {
+      const f = now * (urls.length - 1);
+      if (!hung || Math.abs(f - drawn) < .001 && !fresh) return;
+      let lo = -1, hi = -1;
+      for (const i of ready.keys()) { if (i <= f && i > lo) lo = i; if (i > f && (hi < 0 || i < hi)) hi = i; }
+      if (lo < 0 && hi < 0) return;
+      const main = lo < 0 ? hi : lo, b = ready.get(main)!;
+      if (canvas.width !== b.width || canvas.height !== b.height) { canvas.width = b.width; canvas.height = b.height; }
+      const here = eye(f), k = lo < 0 || hi < 0 ? 0 : (f - lo) / (hi - lo), far = fit(main, here, HOUSE, true);
+      const blend = (run: () => void) => { ctx.globalAlpha = k; run(); ctx.globalAlpha = 1; };
+      // The building, blended towards the next frame. The front wall is nearer and grows faster, so it is placed on its own.
+      put(main, far);
+      if (k > .02) {
+        const next = fit(hi, here, HOUSE), seen = wall(eye(hi), next), all = new Path2D(seen);
+        all.rect(0, 0, canvas.width, canvas.height);
+        inside(all, 'evenodd', () => { soften(hi, next, k); ctx.clip(wall(eye(main), far)); put(hi, next); });
+      }
+      inside(wall(here), 'nonzero', () => { put(main, fit(main, here, FRONT)); if (k > .02) blend(() => put(hi, fit(hi, here, FRONT))); });
+      swing(here, f / (urls.length - 1));
+      sec.classList.add('drawn');
+      shown = main; drawn = f; fresh = false;
+    }
+    function tick(t: number) {
+      // The same glide on 60 and 120 Hz screens. After a slow frame it carries on from where it was, without catching up in one step.
+      // A quick flick cannot throw the gate open either: the whole walk takes a second and a half at least.
+      const time = Math.min(24, t - last), most = time * .0006; last = t;
+      now += Math.max(-most, Math.min(most, (goal - now) * (1 - Math.exp(-time / 85))));
+      if (Math.abs(goal - now) < .0001) now = goal;
       draw(); prepare();
       if (now !== goal) requestAnimationFrame(tick); else moving = false;
     }
-    stand.addEventListener('change', load);
+    // A turned phone or a resized window may need another set.
+    let wait = 0;
+    addEventListener('resize', () => { clearTimeout(wait); wait = window.setTimeout(() => { if (begun && pick().urls !== urls) load(); }, 300); });
     // The frames wait until the visitor moves, or until the page has been quiet for a while.
     let begun = false;
     const begin = () => { if (!begun) { begun = true; load(); } };
@@ -108,10 +239,10 @@ const { hero } = copy;
 
     track(sec, ({ y, height, screen }) => {
       const p = Math.min(1, Math.max(0, y / (height - screen)));
-      goal = Math.min(1, p / .84);
-      sec.classList.toggle('left', p > .1);
-      sec.classList.toggle('there', p > .74);
-      if (!moving && now !== goal) { moving = true; requestAnimationFrame(tick); }
+      goal = Math.min(1, p / .86);
+      sec.classList.toggle('left', p > .07);
+      sec.classList.toggle('there', p > .8);
+      if (!moving && now !== goal) { moving = true; last = performance.now() - 16; requestAnimationFrame(tick); }
     });
   }
 </script>
@@ -122,17 +253,19 @@ const { hero } = copy;
   .stage img, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   /* Hidden until its first frame is drawn, so the picture below shows at once */
   .stage canvas { z-index: 1; visibility: hidden; }
-  .stage canvas:global(.drawn) { visibility: visible; }
+  .drawn .stage canvas { visibility: visible; }
   .stage::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, rgb(12 16 22 / .62), rgb(12 16 22 / .3) 38%, transparent 60%), linear-gradient(0deg, rgb(12 16 22 / .4), transparent 30%); transition: opacity .7s; }
+  /* Dusk deepens at the top, so the clear glass of the menu stays easy to read */
+  .stage::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgb(14 24 34 / .56), rgb(14 24 34 / .3) 12%, transparent 26%); }
   .say { position: absolute; z-index: 3; left: var(--pad); bottom: clamp(56px, 11svh, 128px); max-width: 780px; transition: opacity .5s, transform .7s var(--ease), visibility 0s .7s; transition-delay: 0s; }
-  .say h1 { font-size: clamp(2.75rem, 1.7rem + 3.6vw, 5.5rem); }
+  .say h1 { font-size: clamp(2.25rem, 1.5rem + 3.1vw, 5rem); }
   .say h1 span { display: block; overflow: clip; padding-bottom: .12em; margin-bottom: -.12em; }
-  .say h1 b { display: block; font-weight: inherit; }
+  .say h1 b { display: block; width: fit-content; padding: 0 .06em .14em 0; margin-bottom: -.14em; font-weight: inherit; color: transparent; background: linear-gradient(100deg, #fff 30%, #ffe9c9 68%, #eebd7c); -webkit-background-clip: text; background-clip: text; }
   .say p { margin-top: 20px; max-width: 40ch; font-size: clamp(1.125rem, 1.05rem + .35vw, 1.375rem); line-height: 1.5; }
   .tag { position: absolute !important; z-index: 3; right: var(--pad); bottom: 28px; padding: 5px 14px; border-radius: 99px; font-size: .875rem; }
   .spots, .inside { display: none; }
 
-  .live { height: 230svh; }
+  .live { height: 320svh; }
   .live .hold { position: sticky; top: 0; height: 100lvh; }
   .live .say { bottom: calc(clamp(56px, 11svh, 128px) + 100lvh - 100svh); }
   .live .tag { bottom: calc(28px + 100lvh - 100svh); }
@@ -141,11 +274,11 @@ const { hero } = copy;
   .live .spots { display: block; position: absolute; inset: 0; z-index: 3; }
   .spots li { position: absolute; left: var(--x); top: var(--y); translate: var(--tx, -50%) -50%; opacity: 0; visibility: hidden; scale: .8; transition: opacity .35s, scale .6s var(--ease), visibility 0s .5s; }
   .there .spots li { opacity: 1; visibility: visible; scale: 1; transition: opacity .4s var(--d), scale .7s var(--ease) var(--d), visibility 0s; }
-  .spots a { --tint: .6; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 10px 22px 10px 18px; border-radius: 99px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .25s; }
-  .spots a:hover { --tint: .72; }
+  .spots a { --tint: .5; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 10px 22px 10px 18px; border-radius: 99px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .25s; }
+  .spots a:hover { --tint: .58; }
   .spots i { width: 9px; height: 9px; border-radius: 50%; background: var(--lamp); }
-  .gates { --x: 10%; --y: 56%; --d: 0s; } .grills { --x: 31.5%; --y: 62%; --d: .08s; } .railings { --x: 62%; --y: 34%; --d: .16s; } .roofing { --x: 73%; --y: 52%; --d: .24s; }
-  .live .inside { display: block; position: absolute; z-index: 3; left: 50%; bottom: calc(6svh + 100lvh - 100svh); translate: -50%; width: min(92%, 21ch); max-width: none; text-align: center; font-size: clamp(1.75rem, 1.2rem + 2vw, 3.25rem); text-shadow: 0 2px 28px rgb(0 0 0 / .55); opacity: 0; transform: translateY(28px); transition: opacity .4s, transform .8s var(--ease); }
+  .gates { --x: 8.5%; --y: 69%; --d: 0s; } .grills { --x: 62%; --y: 37%; --d: .08s; } .railings { --x: 27%; --y: 44%; --d: .16s; } .roofing { --x: 50%; --y: 51%; --d: .24s; }
+  .live .inside { display: block; position: absolute; z-index: 3; inset-inline: 0; margin-inline: auto; bottom: calc(6svh + 100lvh - 100svh); width: min(92%, 21ch); max-width: none; text-align: center; font-size: clamp(1.75rem, 1.2rem + 2vw, 3.25rem); text-shadow: 0 2px 28px rgb(0 0 0 / .55); opacity: 0; transform: translateY(28px); transition: opacity .4s, transform .8s var(--ease); }
   .live.there .inside { opacity: 1; transform: none; }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -158,15 +291,19 @@ const { hero } = copy;
 
   @media (orientation: portrait) {
     .stage { aspect-ratio: 9 / 16; width: max(100%, 100lvh * 9 / 16); }
-    .live { height: 200svh; }
+    .live { height: 270svh; }
     .stage::after { background: linear-gradient(180deg, rgb(12 16 22 / .5), transparent 42%), linear-gradient(0deg, rgb(12 16 22 / .6), transparent 34%); }
     .say, .live .say { inset: calc(var(--header) + 14px) var(--pad) auto; bottom: auto; height: calc(100svh - var(--header) - var(--dock) - 30px); display: flex; flex-direction: column; max-width: 720px; }
     .say p { margin-top: 14px; font-size: 1.0625rem; }
     .say .acts { margin-top: auto; }
     .say .acts .btn { flex: 1 1 auto; }
     .tag, .live .tag { display: none; }
-    .gates { --x: 13%; --y: 69%; --tx: 0%; } .grills { --x: 13%; --y: 57.500%; --tx: 0%; } .railings { --x: 50%; --y: 39%; } .roofing { --x: 87%; --y: 49%; --tx: -100%; }
+    .gates { --x: 13%; --y: 70%; --tx: 0%; } .grills { --x: 13%; --y: 53.5%; --tx: 0%; } .railings { --x: 50%; --y: 43.5%; } .roofing { --x: 50%; --y: 62%; }
     .live .inside { bottom: calc(var(--dock) + 22px + 100lvh - 100svh); }
   }
-  @media (orientation: portrait) and (max-width: 899px) { .say .acts .lamp { display: none; } }
+  @media (orientation: portrait) and (max-width: 899px) {
+    .say .acts .main, .say .more { display: none; }
+    .say h1 { font-size: clamp(2.25rem, 10.2vw, 3.5rem); }
+    .say p { margin-top: 12px; max-width: 30ch; line-height: 1.4; }
+  }
 </style>

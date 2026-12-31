@@ -7,8 +7,8 @@ import { image } from '../../lib';
 import services from '../../content/services.json';
 const og = await getImage({ src: image('n_porch.jpg'), format: 'jpg', width: 1200, height: 630, fit: 'cover' });
 ---
-<Base title="What we make | SS Vision" description="Gates, window grills, railings and roofing, each made to the measurements of your site in Sri Lanka." image={og.src}>
-  <Lead pic="n_rail.jpg" alt="Looking up at a balcony railing and lit house at dusk" title="What we make" text="Four kinds of work, each made to the measurements of your site." short />
+<Base title="Services | SS Vision" description="Railings, window grills, gates and steel roofing, fabricated to the dimensions of your site in Sri Lanka." image={og.src}>
+  <Lead pic="n_rail.jpg" alt="Looking up at a balcony railing and lit house at dusk" title="Our services" text="Railings, window grills, gates and steel roofing, fabricated to site dimensions and installed." short />
   <ul class="wrap section">
     {services.map((s) => (
       <li>

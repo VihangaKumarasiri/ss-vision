@@ -1,28 +1,90 @@
 [
   {
+    "slug": "railings",
+    "name": "Railings",
+    "image": "n_rail.jpg",
+    "alt": "Looking up at a balcony with a fine black railing under a timber ceiling",
+    "summary": "Balcony, staircase and boundary railings.",
+    "title": "Balcony, staircase and boundary railings | SS Vision",
+    "intro": "Railings for balconies, staircases and boundaries, detailed for clean lines, a comfortable handrail and secure fixing.",
+    "points": [
+      {
+        "name": "Staircases",
+        "text": "Fixed to the treads or to the side of the stair, with a steel or timber handrail."
+      },
+      {
+        "name": "Balconies",
+        "text": "Vertical bars are harder for children to climb than horizontal ones. We review both options with you."
+      },
+      {
+        "name": "Boundary walls",
+        "text": "Panels between pillars that let air through and match the main gate."
+      }
+    ],
+    "measure": [
+      "Length of each run",
+      "Number of steps and the height of one step",
+      "Required height from floor to handrail",
+      "The surface the railing will be fixed to"
+    ],
+    "more": "stairs.jpg",
+    "moreAlt": "A fine black stair railing with a timber handrail"
+  },
+  {
+    "slug": "grills",
+    "name": "Window grills",
+    "image": "n_grill.jpg",
+    "alt": "A lit window at dusk behind a petal-pattern grill, with leaves below it",
+    "summary": "Window security, designed as part of the facade.",
+    "title": "Window grills | SS Vision",
+    "intro": "Window grills that secure each opening and give the facade a consistent pattern, made to the dimensions of every window.",
+    "points": [
+      {
+        "name": "Internal or external",
+        "text": "External grills keep the sill clear. Internal grills leave the facade uninterrupted."
+      },
+      {
+        "name": "Matching sets",
+        "text": "One pattern, scaled to each window so the elevation reads as a whole."
+      },
+      {
+        "name": "Emergency exit",
+        "text": "Ask about an opening panel, released from inside, for bedroom windows."
+      }
+    ],
+    "measure": [
+      "Width and height of each opening",
+      "Number of windows",
+      "The direction in which the windows open",
+      "Wall construction: brick, block or concrete"
+    ],
+    "more": "grill.jpg",
+    "moreAlt": "The same pattern seen from inside a room, with sun on the wall"
+  },
+  {
     "slug": "gates",
     "name": "Gates",
     "image": "n_gate.jpg",
     "alt": "A petal-pattern steel double gate between lit white pillars at dusk",
     "summary": "Sliding and swing gates, made to the width of your entrance.",
     "title": "Sliding and swing gates | SS Vision",
-    "intro": "A gate decides how a place meets the road. We make it to the exact width of your entrance, in a pattern that gives you as much privacy or as much view as you want.",
+    "intro": "Sliding, swing and pedestrian gates made to the exact width of the entrance, with a pattern chosen for the privacy and visibility you need.",
     "points": [
       {
         "name": "Swing gates",
-        "text": "Two leaves that open inwards. They need clear, level space behind the gate."
+        "text": "Two leaves that open inwards. They require clear, level space behind the gate."
       },
       {
         "name": "Sliding gates",
-        "text": "One panel that runs along the wall. Good for a short or sloping driveway, if the wall beside the entrance is long enough."
+        "text": "A single panel that runs along the boundary wall. Suited to short or sloping driveways with enough clear wall beside the entrance."
       },
       {
-        "name": "Side gates",
-        "text": "A smaller gate for people on foot, in the same pattern as the main one."
+        "name": "Pedestrian gates",
+        "text": "A smaller gate for pedestrians, in the same pattern as the main gate."
       }
     ],
     "measure": [
-      "Width between the two pillars",
+      "Clear width between the pillars",
       "Height of the pillars",
       "Length of clear wall on each side, for a sliding gate",
       "Whether the driveway slopes up or down"
@@ -31,94 +93,32 @@
     "moreAlt": "Close view of a petal-pattern gate standing half open, with the lit house behind it"
   },
   {
-    "slug": "grills",
-    "name": "Window grills",
-    "image": "n_grill.jpg",
-    "alt": "A lit window at dusk behind a petal-pattern grill, with leaves below it",
-    "summary": "Security for the window, in a pattern you would choose anyway.",
-    "title": "Window grills | SS Vision",
-    "intro": "You look through a window grill every day, so the pattern matters as much as the strength. We make each one to the size of its window.",
-    "points": [
-      {
-        "name": "Inside or outside",
-        "text": "Outside the frame leaves the sill free. Inside keeps the front of the building plain."
-      },
-      {
-        "name": "Matching sets",
-        "text": "One pattern, resized for every window, so the whole front reads as one."
-      },
-      {
-        "name": "A way out",
-        "text": "Ask about a panel that opens from inside for a bedroom window."
-      }
-    ],
-    "measure": [
-      "Width and height of each window opening",
-      "How many windows you want covered",
-      "Which way the windows open",
-      "Whether the wall is brick, block or concrete"
-    ],
-    "more": "grill.jpg",
-    "moreAlt": "The same pattern seen from inside a room, with sun on the wall"
-  },
-  {
-    "slug": "railings",
-    "name": "Railings",
-    "image": "n_rail.jpg",
-    "alt": "Looking up at a balcony with a fine black railing under a timber ceiling",
-    "summary": "For staircases, balconies and boundary walls.",
-    "title": "Stair, balcony and boundary railings | SS Vision",
-    "intro": "A railing is the part of the staircase your hand remembers. We keep the uprights fine and close, and the handrail comfortable to hold.",
-    "points": [
-      {
-        "name": "Staircases",
-        "text": "Fixed to the steps or to the side of the stair, with a steel or timber handrail."
-      },
-      {
-        "name": "Balconies",
-        "text": "Uprights are harder for children to climb than level bars. We will talk through both with you."
-      },
-      {
-        "name": "Boundary walls",
-        "text": "Panels between pillars that let the breeze through and match the gate."
-      }
-    ],
-    "measure": [
-      "Length of each run",
-      "Number of steps, and the height of one step",
-      "Height you want from the floor to the handrail",
-      "What the railing will be fixed to"
-    ],
-    "more": "stairs.jpg",
-    "moreAlt": "A fine black stair railing with a timber handrail"
-  },
-  {
     "slug": "roofing",
     "name": "Roofing",
     "image": "n_porch.jpg",
     "alt": "A steel-framed car porch with timber battens beside a house at dusk",
-    "summary": "Steel frames for car porches, canopies and roofs.",
-    "title": "Car porches, canopies and roof frames | SS Vision",
-    "intro": "A car porch or canopy is a room made of shade. We make the steel frame, and size it to the span and to what it has to carry.",
+    "summary": "Steel frames for canopies, car porches and roofs.",
+    "title": "Canopies, car porches and steel roofing | SS Vision",
+    "intro": "Steel structures for car porches, entrance canopies and roofs, sized for the span and the load they carry.",
     "points": [
       {
         "name": "Car porches",
-        "text": "Freestanding on posts, or fixed to the house on one side."
+        "text": "Freestanding on posts, or fixed to the building on one side."
       },
       {
         "name": "Canopies",
-        "text": "Cover for a door, a window or a walkway."
+        "text": "Cover for entrances, windows and walkways."
       },
       {
         "name": "Roof frames",
-        "text": "Steel trusses for an extension or a new roof."
+        "text": "Steel trusses for extensions and new roofs."
       }
     ],
     "measure": [
-      "Length and width of the area to cover",
-      "Height at the lowest point",
-      "What the roof covering will be",
-      "Where the rainwater should go"
+      "Length and width of the area to be covered",
+      "Clear height at the lowest point",
+      "The roof covering to be used",
+      "Where rainwater should drain"
     ],
     "more": "porch.jpg",
     "moreAlt": "A car porch by day, throwing stripes of shadow across a white wall"

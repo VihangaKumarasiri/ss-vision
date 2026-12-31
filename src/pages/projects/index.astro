@@ -1,20 +1,25 @@
 ---
 import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import Sample from '../../components/Sample.astro';
+import Ongoing from '../../components/Ongoing.astro';
 import Pic from '../../components/Pic.astro';
-import { image, projects, onlySamples } from '../../lib';
+import { image, kindsOf, projects, onlySamples } from '../../lib';
 import services from '../../content/services.json';
 const og = await getImage({ src: image(projects[0].photos[0].file), format: 'jpg', width: 1200, height: 630, fit: 'cover' });
-const kinds = services.filter((s) => projects.some((p) => p.service === s.slug));
+const kinds = services.filter((s) => projects.some((p) => kindsOf(p).includes(s.slug)));
+const types = [['building', 'Commercial and developments'], ['house', 'Private homes']].filter(([t]) => projects.some((p) => p.type === t));
 const label = (slug: string) => services.find((s) => s.slug === slug)?.name;
 ---
-<Base title="Projects | SS Vision" plain description="Gates, window grills, railings and roofing by SS Vision. Filter by the type of work you need." image={og.src}>
+<Base title="Projects | SS Vision" plain description="Railings, window grills, gates and steel roofing by SS Vision. Filter by developments, private homes or type of work." image={og.src}>
   <div class="wrap head">
     <h1 data-rise>{onlySamples ? 'Designs' : 'Projects'}</h1>
-    {onlySamples && <p class="lede">Photos of finished work are on the way. Until then, these are 3D visuals of the kind of work we make.</p>}
+    {onlySamples && <p class="lede">Photographs of completed projects will be added soon. These 3D visuals show the type of work we undertake.</p>}
+    <Sample text="Sample projects with stock photos. These are not our own jobs." />
   </div>
   <div class="wrap filters" role="group" aria-label="Show" data-filters hidden>
-    <button type="button" data-kind="" aria-pressed="true">Everything</button>
+    <button type="button" data-kind="" aria-pressed="true">All</button>
+    {types.length > 1 && types.map(([t, n]) => <button type="button" data-kind={t} aria-pressed="false">{n}</button>)}
     {kinds.map((s) => <button type="button" data-kind={s.slug} aria-pressed="false">{s.name}</button>)}
   </div>
   <p class="sr" role="status" data-count></p>
@@ -22,29 +27,35 @@ const label = (slug: string) => services.find((s) => s.slug === slug)?.name;
     {projects.map((p, i) => {
       const photo = image(p.photos[0].file);
       return (
-        <li data-kind={p.service} class={photo.height > photo.width ? 'tall' : 'wide'}>
+        <li data-kind={kindsOf(p).join(' ')} class={photo.height > photo.width ? 'tall' : 'wide'}>
           <a href={`/projects/${p.slug}/`} data-grow>
             <div class="open"><div data-pic><Pic name={p.photos[0].file} alt={p.photos[0].alt} sizes="(min-width: 900px) 48vw, 100vw" eager={i < 2} /></div></div>
             <h2>{p.name}</h2>
-            <p>{p.sample ? `${label(p.service)}, 3D visual` : [label(p.service), p.town].filter(Boolean).join(', ')}</p>
+            <p>{[label(p.service), p.town ?? (p.sample && '3D visual')].filter(Boolean).join(', ')}{p.size && <Fragment><br />{p.size}</Fragment>}</p>
           </a>
         </li>
       );
     })}
   </ul>
+  <Ongoing />
 </Base>
 <script>
   import { still } from '../../motion';
   const bar = document.querySelector<HTMLElement>('[data-filters]')!;
   const items = [...document.querySelectorAll<HTMLElement>('[data-list] > li')];
   const buttons = [...bar.querySelectorAll('button')];
+  const has = (li: HTMLElement, kind: string) => !kind || li.dataset.kind!.split(' ').includes(kind);
   function pick(kind: string, say = true) {
     if (!buttons.some((b) => b.dataset.kind === kind)) kind = '';
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
-    const sort = () => items.forEach((li) => (li.hidden = !!kind && li.dataset.kind !== kind));
+    const sort = () => items.forEach((li) => (li.hidden = !has(li, kind)));
     // The pictures that stay glide to their new places.
-    if (say && !still && document.startViewTransition) document.startViewTransition(sort); else sort();
-    const n = items.filter((li) => !kind || li.dataset.kind === kind).length;
+    if (say && !still && document.startViewTransition) {
+      const root = document.documentElement;
+      root.classList.add('sorting');
+      document.startViewTransition(sort).finished.finally(() => root.classList.remove('sorting'));
+    } else sort();
+    const n = items.filter((li) => has(li, kind)).length;
     if (say) document.querySelector('[data-count]')!.textContent = `${n} ${n === 1 ? 'project' : 'projects'} shown`;
     const url = new URL(location.href);
     if (kind) url.searchParams.set('type', kind); else url.searchParams.delete('type');

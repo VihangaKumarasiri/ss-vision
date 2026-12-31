@@ -1,17 +1,66 @@
 {
   "styles": [
-    { "id": "lattice", "name": "Petal lattice", "note": "The most private pattern, and the strongest shadow." },
-    { "id": "petal", "name": "Petal top", "note": "Pattern above, plain bars below." },
-    { "id": "bars", "name": "Upright bars", "note": "Open and light. You see who is outside." },
-    { "id": "slats", "name": "Slats", "note": "Level lines that suit a modern front." }
+    {
+      "id": "lattice",
+      "name": "Petal lattice",
+      "note": "The most private pattern, with the strongest shadow."
+    },
+    {
+      "id": "petal",
+      "name": "Petal top",
+      "note": "Pattern above, vertical bars below."
+    },
+    {
+      "id": "bars",
+      "name": "Upright bars",
+      "note": "Open and light, with a clear view of the street."
+    },
+    {
+      "id": "slats",
+      "name": "Slats",
+      "note": "Horizontal lines for a contemporary facade."
+    }
   ],
   "colours": [
-    { "id": "black", "name": "Black", "hex": "#1b1d1b", "note": "Sharp against a white wall." },
-    { "id": "green", "name": "Deep green", "hex": "#243c31", "note": "Settles into planting." },
-    { "id": "grey", "name": "Grey", "hex": "#777b7b", "note": "Close to polished cement." },
-    { "id": "white", "name": "White", "hex": "#f4f4f0", "note": "Almost disappears into the wall." }
+    {
+      "id": "black",
+      "name": "Black",
+      "hex": "#1b1d1b",
+      "note": "Strong contrast against a white wall."
+    },
+    {
+      "id": "green",
+      "name": "Deep green",
+      "hex": "#243c31",
+      "note": "Blends with planting."
+    },
+    {
+      "id": "grey",
+      "name": "Grey",
+      "hex": "#777b7b",
+      "note": "Close to polished cement."
+    },
+    {
+      "id": "white",
+      "name": "White",
+      "hex": "#f4f4f0",
+      "note": "Blends with a white wall."
+    }
   ],
-  "width": { "min": 2, "max": 6, "step": 0.1, "start": 4.2 },
-  "height": { "min": 1.2, "max": 2.6, "step": 0.1, "start": 2 },
-  "start": { "style": "lattice", "colour": "black" }
+  "width": {
+    "min": 2,
+    "max": 6,
+    "step": 0.1,
+    "start": 4.2
+  },
+  "height": {
+    "min": 1.2,
+    "max": 2.6,
+    "step": 0.1,
+    "start": 2
+  },
+  "start": {
+    "style": "lattice",
+    "colour": "black"
+  }
 }

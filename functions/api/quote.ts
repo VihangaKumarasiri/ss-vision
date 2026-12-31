@@ -10,7 +10,7 @@ interface Env {
 }
 
 const MAX_PHOTO = 5 * 1024 * 1024;
-const WORK: Record<string, string> = { gates: 'Gates', grills: 'Window grills', railings: 'Railings', roofing: 'Roofing', other: 'Something else' };
+const WORK: Record<string, string> = { gates: 'Gates', grills: 'Window grills', railings: 'Railings', roofing: 'Roofing', other: 'Other' };
 
 const reply = (status: number, body: object) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -46,12 +46,14 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   // People never see this field. Robots fill it in, and are told it worked.
   if (text('website', 200)) return reply(200, { ok: true });
 
-  const name = line('name', 80), phone = line('phone', 20), town = line('town', 80), work = text('work', 20), message = text('message', 2000);
+  const name = line('name', 80), phone = line('phone', 20), town = line('town', 80), work = text('work', 20), message = text('message', 2000), email = line('email', 120);
   const building = text('place', 20) === 'building';
+  const company = building ? line('company', 100) : '';
   const digits = phone.replace(/\D/g, '').length;
   const errors: string[] = [];
   if (!name) errors.push('name');
   if (digits < 9 || digits > 15) errors.push('phone');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('email');
   if (!town) errors.push('town');
   if (!Object.hasOwn(WORK, work)) errors.push('work');
 
@@ -81,7 +83,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
 
     const gate = parseGate(text('gate', 60));
     const body = [
-      `For: ${building ? 'A building project' : 'A home'}`, `Name: ${name}`, `Phone: ${phone}`, `Town: ${town}`, `Work: ${WORK[work]}`,
+      `For: ${building ? 'Building project' : 'Private home'}`, `Name: ${name}`, company && `Company: ${company}`, `Phone: ${phone}`, email && `Email: ${email}`, `Town: ${town}`, `Work: ${WORK[work]}`,
       gate && `Gate design: ${gateText(gate)}`,
       message && `\n${message}`,
       photo ? `\nA ${photo.filename.endsWith('.pdf') ? 'drawing' : 'photo'} is attached.` : '\nNo photo or drawing was sent.',
@@ -90,7 +92,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     const sent = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: env.QUOTE_FROM, to: [env.QUOTE_TO], subject: `${building ? 'Building project' : 'Price request'}: ${WORK[work]}, ${town}`, text: body, ...(photo && { attachments: [photo] }) }),
+      body: JSON.stringify({ from: env.QUOTE_FROM, to: [env.QUOTE_TO], subject: `${building ? 'Building project' : 'Quotation request'}: ${WORK[work]}, ${town}`, text: body, ...(email && { reply_to: email }), ...(photo && { attachments: [photo] }) }),
     });
     if (!sent.ok) { console.error('Email service answered', sent.status); return reply(502, { ok: false, error: 'email' }); }
     return reply(200, { ok: true });

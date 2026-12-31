@@ -1,10 +1,10 @@
 ---
 import services from '../content/services.json';
 import { whatsapp } from '../lib';
-const { work, place = 'home' } = Astro.props as { work?: string; place?: 'home' | 'building' };
-const hints = { home: 'Rough width and height help, if you know them.', building: 'Number of floors, windows or balconies, and the date you need it.' };
+const { work, place = 'building' } = Astro.props as { work?: string; place?: 'home' | 'building' };
+const hints = { home: 'Approximate width and height, if known.', building: 'Number of floors, windows or balconies, and your target completion date.' };
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined;
-const wa = whatsapp('Hello SS Vision, I would like a price. I am sending a photo of the place.');
+const wa = whatsapp('Hello SS Vision, I would like to request a quotation. I am sending a drawing or photograph.');
 ---
 <form id="quote-form" data-quote action="/api/quote" method="post" enctype="multipart/form-data" novalidate>
   <div class="chosen" data-chosen hidden>
@@ -14,9 +14,9 @@ const wa = whatsapp('Hello SS Vision, I would like a price. I am sending a photo
   <input type="hidden" name="gate" />
 
   <fieldset class="full">
-    <legend>What is it for?</legend>
-    <label><input type="radio" name="place" value="home" checked={place === 'home'} /> A home</label>
-    <label><input type="radio" name="place" value="building" checked={place === 'building'} /> A building project</label>
+    <legend>Project type</legend>
+    <label><input type="radio" name="place" value="building" checked={place === 'building'} /> Building project</label>
+    <label><input type="radio" name="place" value="home" checked={place === 'home'} /> Private home</label>
   </fieldset>
   <div class="field">
     <label for="q-name">Name</label>
@@ -28,12 +28,21 @@ const wa = whatsapp('Hello SS Vision, I would like a price. I am sending a photo
     <input id="q-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" aria-describedby="e-phone" />
     <p class="err" id="e-phone"></p>
   </div>
+  <div class="field" data-company>
+    <label for="q-company">Company <span>(optional)</span></label>
+    <input id="q-company" name="company" autocomplete="organization" maxlength="100" />
+  </div>
+  <div class="field" data-email>
+    <label for="q-email">Email <span>(optional)</span></label>
+    <input id="q-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" aria-describedby="e-email" />
+    <p class="err" id="e-email"></p>
+  </div>
   <div class="field">
-    <label for="q-work">What do you need?</label>
+    <label for="q-work">Type of work</label>
     <select id="q-work" name="work" required aria-describedby="e-work">
-      <option value="">Choose one</option>
+      <option value="">Select</option>
       {services.map((s) => <option value={s.slug} selected={s.slug === work}>{s.name}</option>)}
-      <option value="other">Something else</option>
+      <option value="other">Other</option>
     </select>
     <p class="err" id="e-work"></p>
   </div>
@@ -43,12 +52,12 @@ const wa = whatsapp('Hello SS Vision, I would like a price. I am sending a photo
     <p class="err" id="e-town"></p>
   </div>
   <div class="field full">
-    <label for="q-message">Details <span>(optional)</span></label>
+    <label for="q-message">Project details <span>(optional)</span></label>
     <textarea id="q-message" name="message" rows="4" maxlength="2000" aria-describedby="h-message"></textarea>
     <p class="hint" id="h-message" data-home={hints.home} data-building={hints.building}>{hints[place]}</p>
   </div>
   <div class="field full">
-    <label for="q-photo">Photo, sketch or drawing <span>(optional)</span></label>
+    <label for="q-photo">Drawing or photograph <span>(optional)</span></label>
     <input id="q-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" aria-describedby="h-photo e-photo" />
     <p class="hint" id="h-photo">JPG, PNG, WebP or PDF, up to 5 MB.</p>
     <p class="err" id="e-photo"></p>
@@ -58,11 +67,11 @@ const wa = whatsapp('Hello SS Vision, I would like a price. I am sending a photo
   {siteKey && <div class="full" data-turnstile={siteKey}></div>}
 
   <div class="full send">
-    <button class="btn" type="submit" data-send>Send my request</button>
-    <p class="hint">We use these details only to answer you. <a href="/privacy/">Privacy</a></p>
+    <button class="btn" type="submit" data-send>Submit request</button>
+    <p class="hint">Your details are used only to respond to this request. <a href="/privacy/">Privacy</a></p>
   </div>
   <div class="full result" role="status" tabindex="-1" data-result></div>
-  <template data-ok><p><strong>Your request has been sent.</strong> We will contact you on the phone number you gave.</p></template>
+  <template data-ok><p><strong>Your request has been sent.</strong> We will contact you on the phone number provided.</p></template>
   <template data-fail><p><strong>Your request was not sent.</strong> Your details are still in the form. Check your connection and try again{wa && <Fragment>, or <a href={wa}>send it on WhatsApp</a></Fragment>}.</p></template>
 </form>
 
@@ -75,6 +84,19 @@ const wa = whatsapp('Hello SS Vision, I would like a price. I am sending a photo
   const send = form.querySelector<HTMLButtonElement>('[data-send]')!;
   const chosen = form.querySelector<HTMLElement>('[data-chosen]')!;
 
+  // Homes and building projects need different details.
+  const hint = form.querySelector<HTMLElement>('#h-message')!;
+  const firm = form.querySelector<HTMLElement>('[data-company]')!, mail = form.querySelector<HTMLElement>('[data-email]')!;
+  const place = () => {
+    const kind = form.querySelector<HTMLInputElement>('[name=place]:checked')!.value, home = kind === 'home';
+    hint.textContent = hint.dataset[kind]!;
+    firm.hidden = home; firm.querySelector('input')!.disabled = home;
+    mail.classList.toggle('full', home);
+  };
+  form.querySelectorAll('[name=place]').forEach((r) => r.addEventListener('change', place));
+  form.addEventListener('reset', () => setTimeout(place));
+  place();
+
   const rules: Record<string, () => string> = {
     name: () => (el<HTMLInputElement>('name').value.trim() ? '' : 'Enter your name.'),
     phone: () => {
@@ -82,8 +104,9 @@ const wa = whatsapp('Hello SS Vision, I would like a price. I am sending a photo
       if (!digits) return 'Enter a phone number so we can reply.';
       return digits.length >= 9 && digits.length <= 15 ? '' : 'Enter the full number, for example 077 123 4567.';
     },
-    work: () => (el<HTMLSelectElement>('work').value ? '' : 'Choose the type of work.'),
-    town: () => (el<HTMLInputElement>('town').value.trim() ? '' : 'Enter your town.'),
+    email: () => { const v = el<HTMLInputElement>('email').value.trim(); return !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Check the email address, for example name@company.lk.'; },
+    work: () => (el<HTMLSelectElement>('work').value ? '' : 'Select the type of work.'),
+    town: () => (el<HTMLInputElement>('town').value.trim() ? '' : 'Enter the project town.'),
     photo: () => {
       const f = el<HTMLInputElement>('photo').files?.[0];
       if (!f) return '';
@@ -108,6 +131,8 @@ const wa = whatsapp('Hello SS Vision, I would like a price. I am sending a photo
     if (!g) return;
     form.querySelector('[data-chosen-text]')!.textContent = gateText(g);
     el<HTMLSelectElement>('work').value = 'gates';
+    form.querySelector<HTMLInputElement>('[name=place][value=home]')!.checked = true;
+    place();
     check('work', false);
   }
 
@@ -117,13 +142,6 @@ const wa = whatsapp('Hello SS Vision, I would like a price. I am sending a photo
     result.replaceChildren(t.content.cloneNode(true));
     result.focus();
   }
-
-  // Homes and building projects need different details.
-  const hint = form.querySelector<HTMLElement>('#h-message')!;
-  const place = () => { hint.textContent = hint.dataset[form.querySelector<HTMLInputElement>('[name=place]:checked')!.value]!; };
-  form.querySelectorAll('[name=place]').forEach((r) => r.addEventListener('change', place));
-  form.addEventListener('reset', () => setTimeout(place));
-  place();
 
   for (const n of Object.keys(rules)) {
     el(n).addEventListener('change', () => check(n));
@@ -160,13 +178,14 @@ const wa = whatsapp('Hello SS Vision, I would like a price. I am sending a photo
       if (!res.ok || data.ok !== true) throw new Error();
       form.reset(); setGate(null); say('ok');
     } catch { say('fail'); }
-    finally { if (box) robot()?.reset(); send.disabled = false; send.textContent = 'Send my request'; }
+    finally { if (box) robot()?.reset(); send.disabled = false; send.textContent = 'Submit request'; }
   });
 </script>
 
 <style>
   form { display: grid; gap: 20px 24px; scroll-margin-top: calc(var(--header) + 24px); }
   .field { min-width: 0; }
+  .field[hidden] { display: none; }
   fieldset { display: flex; flex-wrap: wrap; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
   legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   fieldset label { flex: 1 1 150px; display: flex; align-items: center; gap: 10px; min-height: 56px; margin: 0; padding: 8px 16px; border: 1px solid #7d868c; border-radius: 14px; background: #fff; cursor: pointer; }

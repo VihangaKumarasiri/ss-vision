@@ -4,7 +4,7 @@ import Pic from './Pic.astro';
 import services from '../content/services.json';
 ---
 <section class="made" data-made aria-labelledby="made-h">
-  <h2 id="made-h" class="wrap top" data-rise>What we make</h2>
+  <h2 id="made-h" class="wrap top" data-rise>Our services</h2>
   <div class="hold">
     <ul>
       {services.map((s, i) => (
@@ -48,9 +48,9 @@ import services from '../content/services.json';
   items.forEach((li, i) => li.addEventListener('focusin', () => { if (wide.matches && at !== i) picks[i].click(); }));
 </script>
 <style>
-  .top { padding-block: 0 28px; }
+  .top { padding-block: var(--gap) clamp(28px, 3.5vw, 56px); }
   a { display: block; position: relative; text-decoration: none; color: #fff; }
-  .cap { --tint: .58; padding: 16px 20px 18px; border-radius: 18px; }
+  .cap { --tint: .56; padding: 16px 20px 18px; border-radius: 18px; }
   .cap p { margin-top: 4px; line-height: 1.45; }
   @media (max-width: 899px) {
     ul { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: var(--pad); scroll-padding-inline: var(--pad); scrollbar-width: none; }
@@ -61,8 +61,7 @@ import services from '../content/services.json';
     .pick { display: none; }
   }
   @media (min-width: 900px) {
-    .made { height: calc(260vh + 200px); }
-    .top { padding-bottom: 48px; }
+    .made { height: calc(260vh + var(--gap) + 140px); }
     .hold { position: sticky; top: 0; height: 100vh; min-height: 620px; overflow: hidden; background: var(--graphite); }
     li { position: absolute; inset: 0; visibility: hidden; transition: visibility 0s 1.1s; }
     li.was { visibility: visible; z-index: 1; }
@@ -75,10 +74,10 @@ import services from '../content/services.json';
     .cap h3 { font-size: var(--h2); letter-spacing: -.032em; line-height: 1.05; }
     .cap p { margin-top: 10px; font-size: 1.125rem; }
     li.on .cap { animation: rise .8s .3s var(--ease) both; }
-    .pick { --tint: .58; position: absolute !important; z-index: 3; left: var(--pad); bottom: clamp(32px, 6vh, 64px); display: flex; padding: 5px; border-radius: 99px; }
+    .pick { --tint: .56; position: absolute !important; z-index: 3; left: var(--pad); bottom: clamp(32px, 6vh, 64px); display: flex; padding: 5px; border-radius: 99px; }
     .pick button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 99px; background: none; color: #fff; font-weight: 600; cursor: pointer; transition: background-color .35s, color .35s; }
     .pick button:hover { background: rgb(255 255 255 / .14); }
-    .pick .on, .pick .on:hover { background: var(--lamp); color: var(--ink); }
+    .pick .on, .pick .on:hover { background: var(--brass); box-shadow: var(--brass-rim); color: var(--ink); }
   }
   @keyframes gate { from { clip-path: inset(0 50%); transform: scale(1.12); } to { clip-path: inset(0 0); } }
   @keyframes away { to { transform: scale(.96); opacity: .4; } }

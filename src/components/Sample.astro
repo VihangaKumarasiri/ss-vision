@@ -1,0 +1,6 @@
+---
+// Says plainly that the details beside it are invented. Only appears in the demonstration version.
+import { demo } from '../lib';
+const { text = 'Sample details' } = Astro.props as { text?: string };
+---
+{demo && <p class="visual">{text}</p>}

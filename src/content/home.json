@@ -1,13 +1,15 @@
 {
-  "title": "Gates, window grills, railings and roofing | SS Vision",
-  "description": "Gates, window grills, railings and roofing for homes and building projects in Sri Lanka. Design your gate online or send a drawing for a price.",
+  "title": "Architectural metalwork in Sri Lanka | SS Vision",
+  "description": "SS Vision fabricates and installs railings, window grills, gates and steel roofing for commercial and residential projects in Sri Lanka. Request a quotation.",
   "hero": {
     "heading": [
-      "Fine metalwork,",
-      "made to measure"
+      "Architectural",
+      "metalwork for",
+      "modern buildings"
     ],
-    "text": "Gates, window grills, railings and roofing for homes and building projects in Sri Lanka.",
-    "inside": "All the metal you see here is work we do",
+    "text": "Railings, window grills, gates and steel roofing",
+    "textMore": ", fabricated and installed for commercial and residential projects in Sri Lanka",
+    "inside": "From the front gate to the top-floor railing",
     "spots": [
       {
         "slug": "gates",
@@ -23,33 +25,34 @@
       },
       {
         "slug": "roofing",
-        "name": "Car porches"
+        "name": "Canopies"
       }
     ]
   },
   "gate": {
-    "heading": "Design your gate",
-    "text": "Choose a pattern and a colour, then set the size of your entrance."
+    "heading": "Design a gate for your home",
+    "text": "Select a pattern and finish, then set the dimensions of your entrance."
   },
   "process": {
-    "heading": "From first photo to finished work"
+    "heading": "From drawings to handover"
   },
   "terms": {
-    "heading": "Quotation and payment"
-  },
-  "finishes": {
-    "heading": "One gate, four colours"
+    "heading": "Quotation and payment terms"
   },
   "questions": {
-    "heading": "Before you ask"
+    "heading": "Frequently asked questions"
   },
   "quote": {
-    "heading": "Send us a photo or a drawing",
-    "text": "Tell us what you need and where. A photo, a rough sketch with sizes or a PDF drawing helps us price it properly."
+    "heading": "Request a quotation",
+    "text": "Share your drawings, the project location and the scope of work. A PDF drawing, a photograph or a dimensioned sketch helps us prepare an accurate quotation."
   },
-  "intro": "We make the metal parts of a building: the gate you open, the grill you look through, the railing you hold and the roof you park under.",
+  "intro": "We fabricate and install the architectural metalwork that completes a building, from balcony railings and window grills to entrance gates and canopies.",
   "designs": {
-    "heading": "Designs to start from",
-    "text": "Pick one close to what you want. We change the size, pattern and colour to suit your place."
+    "heading": "Projects",
+    "text": "Commercial and residential developments, followed by private homes."
+  },
+  "designsOnly": {
+    "heading": "Design references",
+    "text": "Each design can be adapted to the dimensions, pattern and finish your project requires."
   }
 }

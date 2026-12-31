@@ -1,23 +1,56 @@
 {
   "name": "SS Vision",
-  "tagline": "Gates, window grills, railings and roofing in Sri Lanka",
+  "tagline": "Railings, window grills, gates and steel roofing in Sri Lanka",
   "phone": null,
   "whatsapp": null,
   "email": null,
   "address": null,
   "hours": null,
   "facts": [
-    { "label": "Years in business", "value": null },
-    { "label": "Projects completed", "value": null },
-    { "label": "Areas we work in", "value": null }
+    {
+      "label": "Projects completed",
+      "value": null
+    },
+    {
+      "label": "Clients served",
+      "value": null
+    },
+    {
+      "label": "Large-scale projects",
+      "value": null
+    },
+    {
+      "label": "Years in business",
+      "value": null
+    }
   ],
   "terms": [
-    { "label": "Cost of a quotation", "value": null },
-    { "label": "Quotation valid for", "value": null },
-    { "label": "Advance payment", "value": null },
-    { "label": "Balance due", "value": null },
-    { "label": "Ways to pay", "value": null },
-    { "label": "Cover after installation", "value": null }
+    {
+      "label": "Quotation fee",
+      "value": null
+    },
+    {
+      "label": "Quotation validity",
+      "value": null
+    },
+    {
+      "label": "Advance payment",
+      "value": null
+    },
+    {
+      "label": "Balance payment",
+      "value": null
+    },
+    {
+      "label": "Payment methods",
+      "value": null
+    },
+    {
+      "label": "Installation warranty",
+      "value": null
+    }
   ],
+  "clients": [],
+  "reviews": [],
   "companyProfile": null
 }

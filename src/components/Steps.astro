@@ -1,9 +1,9 @@
 ---
 // The gate is drawn as the steps are read: photo, sizes, drawing, metal, fitted.
 import Todo from './Todo.astro';
-import { showMarkers } from '../lib';
+import Sample from './Sample.astro';
+import { showMarkers, site } from '../lib';
 import process from '../content/process.json';
-import site from '../content/site.json';
 import copy from '../content/home.json';
 const terms = site.terms.filter((x) => x.value || showMarkers);
 const cols = 4, c = 33, r = +(c * Math.SQRT1_2).toFixed(1);
@@ -39,6 +39,7 @@ const petals = (x0: number) => {
     <div class="wrap terms">
       <h3>{copy.terms.heading}</h3>
       <dl>{terms.map((t) => <div><dt>{t.label}</dt><dd>{t.value ?? <Todo>To confirm</Todo>}</dd></div>)}</dl>
+      <Sample text="Sample terms" />
     </div>
   )}
 </section>

@@ -4,22 +4,23 @@ import Base from '../layouts/Base.astro';
 import Quote from '../components/Quote.astro';
 import MeasureGuide from '../components/MeasureGuide.astro';
 import Todo from '../components/Todo.astro';
-import { image, tel, whatsapp, showMarkers } from '../lib';
+import Sample from '../components/Sample.astro';
+import { demo, image, site, tel, whatsapp, showMarkers } from '../lib';
 import copy from '../content/home.json';
-import site from '../content/site.json';
 const og = await getImage({ src: image('n_gate.jpg'), format: 'jpg', width: 1200, height: 630, fit: 'cover' });
-const wa = whatsapp('Hello SS Vision, I would like a price. I am sending a photo of the place.');
+const wa = whatsapp('Hello SS Vision, I would like to request a quotation. I am sending a photograph of the site.');
 const ways = ([
   ['Phone', site.phone, tel],
   ['WhatsApp', site.whatsapp, wa],
-  ['Email', site.email, site.email && `mailto:${site.email}`],
+  ['Email', site.email, !demo && site.email ? `mailto:${site.email}` : null],
   ['Address', site.address, null],
-  ['Open', site.hours, null],
+  ['Hours', site.hours, null],
 ] as [string, string | null, string | null][]).filter(([, v]) => v || showMarkers);
 ---
-<Base title="Contact and prices | SS Vision" description="Send SS Vision a photo or drawing of your home or building project and ask for a price. The form sends straight from this page." image={og.src} quoteHref="#quote-form" plain>
+<Base title="Contact and quotations | SS Vision" description="Request a quotation from SS Vision. Send the drawings or photographs of your project directly from this page." image={og.src} quoteHref="#quote-form" plain>
   <Quote {...copy.quote} level="h1">
     {ways.length > 0 && <dl>{ways.map(([k, v, href]) => <div><dt>{k}</dt><dd>{v ? (href ? <a href={href}>{v}</a> : v) : <Todo>Needed</Todo>}</dd></div>)}</dl>}
+    <Sample text="Sample contact details" />
     <MeasureGuide />
   </Quote>
 </Base>

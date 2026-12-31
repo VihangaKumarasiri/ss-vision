@@ -16,7 +16,7 @@ const { pic, alt, title, text, focus = '50% 50%', tag = true, short = false } = 
   .short { min-height: min(68svh, 720px); }
   .pic { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
   .pic :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(12 15 19 / .9), rgb(12 15 19 / .68) 36%, rgb(12 15 19 / .36) 56%, transparent 80%); }
+  .pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(14 24 34 / .7), rgb(14 24 34 / .5) 12%, transparent 32%), linear-gradient(0deg, rgb(12 15 19 / .9), rgb(12 15 19 / .68) 36%, rgb(12 15 19 / .36) 56%, transparent 80%); }
   .words { width: 100%; padding-block: calc(var(--header) + 48px) clamp(32px, 5vw, 72px); display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
   .words > div { max-width: 860px; min-width: 0; }
   .lede { margin-top: 18px; color: #e6eaec; max-width: 52ch; }

@@ -1,0 +1,73 @@
+---
+// A company profile that prints, or saves as a PDF, from the same facts as the rest of the site.
+import Base from '../layouts/Base.astro';
+import Pic from '../components/Pic.astro';
+import { about, company, demo, onlySamples, profile, projects, site } from '../lib';
+import services from '../content/services.json';
+const facts = site.facts.filter((x) => x.value), terms = site.terms.filter((x) => x.value), papers = company.registrations.filter((x) => x.value);
+const reach = [['Phone', site.phone], ['WhatsApp', site.whatsapp], ['Email', site.email], ['Address', site.address], ['Hours', site.hours]].filter(([, v]) => v);
+const shown = onlySamples ? [] : projects.slice(0, 4);
+---
+<Base title="Company profile | SS Vision" description="SS Vision in brief: our services, our projects, how we work and how to reach us. Print it or save it as a PDF." plain noindex={!profile}>
+  <article class="wrap">
+    <header>
+      <h1>{company.legalName ?? site.name}</h1>
+      <p class="lede">{site.tagline}.</p>
+      {demo && <p class="visual">Sample company profile. The company details, numbers, clients and projects are invented, and the pictures are stock photos.</p>}
+      <button class="btn" type="button" data-print hidden>Print or save as PDF</button>
+    </header>
+    <section><h2>The company</h2><div><p>{about.intro}</p>{about.story && <p>{about.story}</p>}{about.team && <p>{about.team}</p>}</div></section>
+    {facts.length > 0 && <section><h2>In numbers</h2><dl class="nums">{facts.map((x) => <div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}</dl></section>}
+    <section><h2>Services</h2><ul>{services.map((s) => <li><h3>{s.name}</h3><p>{s.summary}</p></li>)}</ul></section>
+    {shown.length > 0 && <section><h2>Projects</h2><ul class="pics">{shown.map((p) => <li><div class="shot"><Pic name={p.photos[0].file} alt={p.photos[0].alt} sizes="(min-width: 900px) 32vw, 100vw" /></div><h3>{p.name}</h3><p>{[p.town, p.size].filter(Boolean).join('. ')}</p></li>)}</ul></section>}
+    {company.strengths.length > 0 && <section><h2>Why SS Vision</h2><ul>{company.strengths.map((s) => <li><h3>{s.name}</h3><p>{s.text}</p></li>)}</ul></section>}
+    {company.quality.length > 0 && <section><h2>Quality and safety</h2><ul>{company.quality.map((s) => <li><h3>{s.name}</h3><p>{s.text}</p></li>)}</ul></section>}
+    {site.clients.length > 0 && <section><h2>Clients</h2><p>{site.clients.join(', ')}</p></section>}
+    {papers.length > 0 && <section><h2>Registrations</h2><dl>{papers.map((x) => <div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}</dl></section>}
+    {terms.length > 0 && <section><h2>Quotation and payment terms</h2><dl>{terms.map((x) => <div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}</dl></section>}
+    {reach.length > 0 && <section><h2>Contact</h2><dl>{reach.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>}
+  </article>
+</Base>
+<script>
+  const b = document.querySelector<HTMLButtonElement>('[data-print]')!;
+  b.hidden = false;
+  // Pictures further down load late, so fetch them before printing.
+  b.addEventListener('click', async () => {
+    const pics = [...document.querySelectorAll<HTMLImageElement>('article img')];
+    pics.forEach((i) => (i.loading = 'eager'));
+    await Promise.race([Promise.allSettled(pics.map((i) => i.decode())), new Promise((r) => setTimeout(r, 6000))]);
+    print();
+  });
+</script>
+<style>
+  article { padding-block: calc(var(--header) + 40px) var(--gap); }
+  header { display: grid; gap: 14px; justify-items: start; padding-bottom: 48px; }
+  section { display: grid; gap: 18px; padding-block: 36px; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem); }
+  section p { color: var(--soft); }
+  section div > p + p { margin-top: 12px; }
+  ul { display: grid; gap: 24px; }
+  li h3 { margin-bottom: 4px; }
+  .shot { aspect-ratio: 3 / 2; border-radius: var(--round); overflow: hidden; margin-bottom: 14px; }
+  .shot :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  dl > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 11px; border-bottom: 1px solid var(--line); }
+  dt { color: var(--soft); }
+  dd { font-weight: 600; text-align: right; }
+  @media (min-width: 900px) {
+    article { padding-top: calc(var(--header) + 64px); }
+    section { grid-template-columns: 1fr 2fr; gap: clamp(56px, 7vw, 128px); padding-block: 56px; }
+    ul { grid-template-columns: 1fr 1fr; gap: 32px 48px; }
+  }
+  @media print {
+    :global(.head), :global(.foot), :global(.dock), :global(.skip), [data-print] { display: none !important; }
+    :global(html), :global(body) { background: #fff; font-size: 10.5pt; }
+    article { padding: 0; }
+    header { padding-bottom: 20px; }
+    h1 { font-size: 30pt; } h2 { font-size: 15pt; } h3 { font-size: 11.5pt; }
+    section { grid-template-columns: 1fr 2.4fr; gap: 24px; padding-block: 18px; }
+    ul { grid-template-columns: 1fr 1fr; gap: 14px 24px; }
+    li, dl > div { break-inside: avoid; }
+    h2 { break-after: avoid; }
+    .shot { border-radius: 8px; margin-bottom: 8px; }
+  }
+</style>

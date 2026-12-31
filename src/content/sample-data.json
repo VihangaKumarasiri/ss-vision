@@ -1,0 +1,402 @@
+{
+  "_note": "INVENTED details for showing the design. Used only when PUBLIC_DEMO=true. Never publish these as facts. Real details go in site.json, about.json, finishes.json and projects/.",
+  "site": {
+    "phone": "011 000 0000",
+    "whatsapp": "077 000 0000",
+    "email": "hello@example.com",
+    "address": "00 Sample Road, Colombo",
+    "hours": "Monday to Saturday, 8.30 am to 5.30 pm",
+    "facts": [
+      {
+        "label": "Projects completed",
+        "value": "350+"
+      },
+      {
+        "label": "Clients served",
+        "value": "180+"
+      },
+      {
+        "label": "Large-scale projects",
+        "value": "90+"
+      },
+      {
+        "label": "Years in business",
+        "value": "15"
+      }
+    ],
+    "terms": [
+      {
+        "label": "Quotation fee",
+        "value": "No charge"
+      },
+      {
+        "label": "Quotation validity",
+        "value": "30 days"
+      },
+      {
+        "label": "Advance payment",
+        "value": "50%"
+      },
+      {
+        "label": "Balance payment",
+        "value": "On completion"
+      },
+      {
+        "label": "Payment methods",
+        "value": "Bank transfer or cheque"
+      },
+      {
+        "label": "Installation warranty",
+        "value": "1 year"
+      }
+    ],
+    "clients": [
+      "Sample Developers",
+      "Sample Hotels",
+      "Sample Builders",
+      "Sample Offices",
+      "Sample Schools",
+      "Sample Homes"
+    ],
+    "reviews": [
+      {
+        "text": "The railings aligned on all five floors, and we signed them off in a single inspection.",
+        "who": "Project manager",
+        "where": "Sample apartment project"
+      },
+      {
+        "text": "Every opening was measured before fabrication, so nothing had to be remade.",
+        "who": "Site engineer",
+        "where": "Sample hotel project"
+      },
+      {
+        "text": "We sent the drawings on Monday and received one clear quotation for the full package.",
+        "who": "Quantity surveyor",
+        "where": "Sample office project"
+      }
+    ]
+  },
+  "about": {
+    "story": "SS Vision began as a gate workshop. As contractors returned with larger projects, the company grew with them, and large buildings now make up most of its work.",
+    "team": "A project manager is responsible for your project from the first drawing to handover, supported by measurement, fabrication and installation teams."
+  },
+  "finishes": {
+    "coating": "Steel is cleaned, primed and powder coated in the workshop, for an even finish before it reaches your site."
+  },
+  "projects": [
+    {
+      "slug": "apartment-building",
+      "name": "Residential apartment tower",
+      "service": "railings",
+      "also": [],
+      "town": "Colombo",
+      "client": "Sample Developers",
+      "size": "64 balconies on eight floors",
+      "year": "2025",
+      "materials": "Powder-coated steel",
+      "summary": "One railing design repeated on every floor, set out from a single template so the lines run true up the full height of the building.",
+      "type": "building",
+      "photos": [
+        {
+          "file": "p_flats1.jpg",
+          "alt": "Looking up at rows of black steel balconies on an apartment building",
+          "credit": "Sebastian Schuster"
+        },
+        {
+          "file": "p_flats2.jpg",
+          "alt": "Steel balcony railings stacked up the corner of an apartment building",
+          "credit": "Sebastian Schuster"
+        },
+        {
+          "file": "p_flats3.jpg",
+          "alt": "Long balconies with upright railings on a tall building",
+          "credit": "David Underland"
+        }
+      ]
+    },
+    {
+      "slug": "coastal-hotel",
+      "name": "Coastal resort hotel",
+      "service": "railings",
+      "also": [
+        "grills"
+      ],
+      "town": "Galle",
+      "client": "Sample Hotels",
+      "size": "38 m of railings and two stair screens",
+      "year": "2025",
+      "materials": "Powder-coated steel",
+      "summary": "A geometric pattern designed for the roof terrace railing and continued down the stair tower as a full-height screen.",
+      "type": "building",
+      "photos": [
+        {
+          "file": "p_hotel1.jpg",
+          "alt": "A black geometric steel railing and stair screen against a white wall and palms",
+          "credit": "Margo Evardson"
+        },
+        {
+          "file": "p_hotel2.jpg",
+          "alt": "A three-storey hotel with balconies, seen between palms",
+          "credit": "set.sj"
+        }
+      ]
+    },
+    {
+      "slug": "office-building",
+      "name": "Office facade screens",
+      "service": "grills",
+      "also": [],
+      "town": "Colombo",
+      "client": "Sample Offices",
+      "size": "180 square metres of window screens",
+      "year": "2024",
+      "materials": "Steel frame, metal slats",
+      "summary": "Angled metal louvres that reduce afternoon glare and keep the view out.",
+      "type": "building",
+      "photos": [
+        {
+          "file": "p_office1.jpg",
+          "alt": "Angled metal slats in a steel frame along the upper windows of an office building",
+          "credit": "Declan Sun"
+        },
+        {
+          "file": "p_office2.jpg",
+          "alt": "White metal slats covering the glass corner of a building",
+          "credit": "wu yi"
+        }
+      ]
+    },
+    {
+      "slug": "steel-roof",
+      "name": "Covered walkway roof",
+      "service": "roofing",
+      "also": [],
+      "town": "Kandy",
+      "client": "Sample Builders",
+      "size": "420 square metres",
+      "year": "2024",
+      "materials": "Steel frame, clear panels",
+      "summary": "A lightweight steel structure with clear panels that gives shelter and keeps the walkway in daylight.",
+      "type": "building",
+      "photos": [
+        {
+          "file": "p_roof1.jpg",
+          "alt": "Looking up at a dark steel roof frame with clear panels",
+          "credit": "Flanker Lee"
+        },
+        {
+          "file": "p_roof2.jpg",
+          "alt": "White steel trusses holding up a translucent roof",
+          "credit": "Oh Taeyeon"
+        }
+      ]
+    },
+    {
+      "slug": "housing-boundary",
+      "name": "Housing development boundary",
+      "service": "railings",
+      "also": [
+        "gates"
+      ],
+      "town": "Negombo",
+      "client": "Sample Homes",
+      "size": "240 m of panels and two gates",
+      "year": "2024",
+      "materials": "Powder-coated steel",
+      "summary": "Vertical-bar panels fabricated as one batch for a consistent boundary.",
+      "type": "building",
+      "photos": [
+        {
+          "file": "p_fence2.jpg",
+          "alt": "A black upright-bar fence running between trees",
+          "credit": "Dilmeer Hazoor"
+        },
+        {
+          "file": "p_fence1.jpg",
+          "alt": "Black steel bars fixed above a white boundary wall",
+          "credit": "David Ballew"
+        }
+      ]
+    },
+    {
+      "slug": "school-stairs",
+      "name": "School external staircases",
+      "service": "railings",
+      "also": [],
+      "town": "Matara",
+      "client": "Sample Schools",
+      "size": "Six flights of stairs",
+      "year": "2023",
+      "materials": "Galvanised steel",
+      "summary": "Galvanised railings that follow each flight and turn the corners without a break.",
+      "type": "building",
+      "photos": [
+        {
+          "file": "p_stairs1.jpg",
+          "alt": "A steel railing turning a corner on an outdoor concrete staircase",
+          "credit": "Denys Sudilkovsky"
+        },
+        {
+          "file": "p_stairs2.jpg",
+          "alt": "A steel railing following concrete stairs against a grey wall",
+          "credit": "Denys Sudilkovsky"
+        }
+      ]
+    },
+    {
+      "slug": "driveway-gate-house",
+      "name": "Private residence, driveway gate",
+      "service": "gates",
+      "also": [
+        "railings"
+      ],
+      "town": "Kurunegala",
+      "client": "Private client",
+      "size": "4.2 m double gate",
+      "year": "2025",
+      "materials": "Powder-coated steel",
+      "summary": "A double swing gate with a curved top rail and matching boundary panels.",
+      "type": "house",
+      "photos": [
+        {
+          "file": "p_gate1.jpg",
+          "alt": "A black double driveway gate with a curved top between stone pillars",
+          "credit": "Nenyasha Manzvera"
+        }
+      ]
+    },
+    {
+      "slug": "window-grills-house",
+      "name": "Private residence, window grills",
+      "service": "grills",
+      "also": [],
+      "town": "Kandy",
+      "client": "Private client",
+      "size": "Nine windows",
+      "year": "2023",
+      "materials": "Steel, painted",
+      "summary": "A single pattern scaled to each ground-floor window.",
+      "type": "house",
+      "photos": [
+        {
+          "file": "p_grill1.jpg",
+          "alt": "A curved-pattern steel grill over a window in a pale wall",
+          "credit": "Reza Madani"
+        },
+        {
+          "file": "p_grill2.jpg",
+          "alt": "A green patterned grill over a window in a painted wall",
+          "credit": "Reza Madani"
+        }
+      ]
+    }
+  ],
+  "company": {
+    "legalName": "SS Vision (Pvt) Ltd",
+    "strengths": [
+      {
+        "name": "One accountable team",
+        "text": "Measurement, fabrication and installation are carried out by our own staff."
+      },
+      {
+        "name": "In-house workshop",
+        "text": "Cutting, welding and coating take place under one roof."
+      },
+      {
+        "name": "Coordinated with your site",
+        "text": "We agree the programme with your site manager and deliver floor by floor."
+      },
+      {
+        "name": "Consistent on every floor",
+        "text": "Templates are kept for the full project, so the last floor matches the first."
+      }
+    ],
+    "registrations": [
+      {
+        "label": "Company registration",
+        "value": "PV 00000"
+      },
+      {
+        "label": "Contractor registration",
+        "value": "C 0000"
+      },
+      {
+        "label": "VAT registration",
+        "value": "000000000"
+      },
+      {
+        "label": "Insurance",
+        "value": "Policy 00000"
+      }
+    ],
+    "quality": [
+      {
+        "name": "Workshop inspection",
+        "text": "Dimensions, welds and coating are checked against the approved drawings before dispatch."
+      },
+      {
+        "name": "Site safety",
+        "text": "Each installation team works with a supervisor, protective equipment and a plan for working at height."
+      },
+      {
+        "name": "Joint handover",
+        "text": "We inspect every floor with your site engineer and close out any remaining items before handover."
+      }
+    ],
+    "ongoing": [
+      {
+        "name": "Eight-storey apartment building",
+        "work": "Railings and window grills",
+        "town": "Dehiwala",
+        "stage": "Installation"
+      },
+      {
+        "name": "Hotel extension",
+        "work": "Balcony railings",
+        "town": "Bentota",
+        "stage": "Fabrication"
+      },
+      {
+        "name": "Warehouse and offices",
+        "work": "Steel roofing and main gate",
+        "town": "Kelaniya",
+        "stage": "Site measurement"
+      }
+    ],
+    "jobs": [
+      {
+        "title": "Welder",
+        "place": "Workshop, full time",
+        "text": "Weld railings, gates and frames from approved drawings. Three years of experience required."
+      },
+      {
+        "title": "Site supervisor",
+        "place": "On site, full time",
+        "text": "Lead an installation team, plan daily work with the site manager and inspect the finished work."
+      },
+      {
+        "title": "Draughtsperson",
+        "place": "Office, full time",
+        "text": "Prepare workshop drawings from building plans and site measurements."
+      }
+    ],
+    "social": [
+      {
+        "name": "Facebook",
+        "url": null
+      },
+      {
+        "name": "Instagram",
+        "url": null
+      },
+      {
+        "name": "LinkedIn",
+        "url": null
+      },
+      {
+        "name": "YouTube",
+        "url": null
+      }
+    ]
+  }
+}

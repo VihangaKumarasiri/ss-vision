@@ -1,0 +1,51 @@
+---
+// Projects, clients and years, counting up once when they come into view.
+import Sample from './Sample.astro';
+import Todo from './Todo.astro';
+import { site, showMarkers } from '../lib';
+const facts = site.facts.filter((x) => x.value || showMarkers).map((x) => ({ ...x, part: x.value?.match(/^(\d+)(\D*)$/) }));
+---
+{facts.length > 0 && (
+  <section class="counts dark" aria-label="SS Vision in numbers">
+   <div class="wrap">
+    <dl data-counts>
+      {facts.map((x) => (
+        <div>
+          <dt>{x.label}</dt>
+          <dd>{x.part ? <Fragment><span class="sr">{x.value}</span><span aria-hidden="true"><b data-n={x.part[1]}>{x.part[1]}</b>{x.part[2]}</span></Fragment> : x.value ?? <Todo>To confirm</Todo>}</dd>
+        </div>
+      ))}
+    </dl>
+    <Sample text="Sample figures" />
+   </div>
+  </section>
+)}
+<script>
+  import { onView, still } from '../motion';
+  const all = document.querySelectorAll<HTMLElement>('[data-counts]');
+  if (!still) {
+    all.forEach((l) => { if (l.getBoundingClientRect().top > innerHeight) l.querySelectorAll('[data-n]').forEach((b) => (b.textContent = '0')); });
+    onView(all, (l) => {
+      const items = [...l.querySelectorAll<HTMLElement>('[data-n]')], start = performance.now();
+      const run = (now: number) => {
+        const t = Math.min(1, Math.max(0, now - start) / 1600), done = 1 - (1 - t) ** 4;
+        for (const b of items) { const n = String(Math.round(Number(b.dataset.n) * done)); if (b.textContent !== n) b.textContent = n; }
+        if (t < 1) requestAnimationFrame(run);
+      };
+      requestAnimationFrame(run);
+    });
+  }
+</script>
+<style>
+  /* The same evening sky as the opening, so the page flows out of the scene. The figures go from white to lamp light. */
+  .counts { background: linear-gradient(90deg, transparent, rgb(245 201 136 / .75) 30%, rgb(245 201 136 / .75) 70%, transparent) bottom / 100% 1px no-repeat, radial-gradient(60% 34% at 50% 100%, rgb(226 172 98 / .2), transparent) no-repeat, linear-gradient(180deg, #14171a, #142a38 48%, #0e1d28); padding-block: clamp(72px, 8vw, 136px) clamp(48px, 4.5vw, 76px); }
+  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 20px; }
+  dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  dt { margin-top: 10px; color: #fff; font-size: 1.125rem; }
+  dd { font-size: clamp(3.5rem, 1.7rem + 6.4vw, 8.5rem); font-weight: 500; letter-spacing: -.055em; line-height: 1; }
+  dd > span:last-child { display: inline-block; padding: .02em .08em .08em 0; color: #fff; background: linear-gradient(105deg, #fff 12%, #ffe9c9 48%, #f5c988 78%, #e3a45c); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  b { font-weight: inherit; }
+  .counts :global(.visual) { margin-top: 40px; color: #fff; }
+  @media (min-width: 900px) { dl { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 40px; } }
+  @media (forced-colors: active) { dd > span:last-child { background: none; -webkit-text-fill-color: currentColor; } }
+</style>

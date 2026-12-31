@@ -4,11 +4,13 @@ import Base from '../layouts/Base.astro';
 import Lead from '../components/Lead.astro';
 import Steps from '../components/Steps.astro';
 import Todo from '../components/Todo.astro';
-import { image, showMarkers } from '../lib';
-import copy from '../content/about.json';
-import site from '../content/site.json';
+import Counts from '../components/Counts.astro';
+import Company from '../components/Company.astro';
+import Quality from '../components/Quality.astro';
+import Trust from '../components/Trust.astro';
+import Sample from '../components/Sample.astro';
+import { about as copy, image, profile, showMarkers } from '../lib';
 const og = await getImage({ src: image('n_bars.jpg'), format: 'jpg', width: 1200, height: 630, fit: 'cover' });
-const facts = site.facts.filter((x) => x.value || showMarkers);
 ---
 <Base title={copy.title} description={copy.description} image={og.src}>
   <Lead pic="n_bars.jpg" alt="An upright-bar gate opening towards a lit house at dusk" title={copy.heading} focus="50% 60%" />
@@ -17,30 +19,30 @@ const facts = site.facts.filter((x) => x.value || showMarkers);
     <div>
       {(copy.story || showMarkers) && <p class="lede">{copy.story ?? <Todo>Who started SS Vision, when, and where is the workshop?</Todo>}</p>}
       {(copy.team || showMarkers) && <p class="lede">{copy.team ?? <Todo>Who will the customer meet? A photo of the team would help.</Todo>}</p>}
+      <Sample text="Sample story" />
     </div>
   </div>
-  {facts.length > 0 && <dl class="wrap facts">{facts.map((x) => <div><dt>{x.label}</dt><dd>{x.value ?? <Todo>To confirm</Todo>}</dd></div>)}</dl>}
-  <section class="think section" aria-label="How we think about the work">
+  <Counts />
+  <Company links={false} />
+  <Quality />
+  <section class="think section" aria-label="How we work">
     <ul class="wrap">{copy.beliefs.map((b) => <li><h2 data-rise>{b.name}</h2><p>{b.text}</p></li>)}</ul>
   </section>
+  <Trust />
   <Steps />
-  <div class="wrap end dark"><a class="btn" href="/contact/">Get a price</a></div>
+  <div class="wrap end dark"><a class="btn" href="/contact/">Request a quote</a>{profile && <a class="btn line" href={profile}>Company profile</a>}</div>
 </Base>
 <style>
   .intro { display: grid; gap: 28px; }
   .intro .big { font-size: clamp(1.625rem, 1.2rem + 1.8vw, 3rem); line-height: 1.2; }
   .lede + p { margin-top: 18px; }
-  .facts { padding-bottom: var(--gap); display: grid; gap: 20px; }
-  .facts dt { color: var(--soft); }
-  .facts dd { font-size: var(--h2); font-weight: 500; }
   .think { background: var(--mist); }
   .think li { padding-block: 32px; border-top: 1px solid #b9c1c5; display: grid; gap: 12px; }
   .think li:first-child { border: 0; }
   .think li p { color: var(--soft); font-size: 1.125rem; }
-  .end { padding-block: 0 var(--gap); background: var(--graphite); max-width: none; }
+  .end { display: flex; flex-wrap: wrap; gap: 12px; padding-block: 0 var(--gap); background: var(--graphite); max-width: none; }
   @media (min-width: 900px) {
     .intro { grid-template-columns: 1.4fr 1fr; gap: 80px; }
-    .facts { grid-template-columns: repeat(3, 1fr); }
     .think li { grid-template-columns: 1.4fr 1fr; gap: 80px; padding-block: 48px; align-items: end; }
   }
 </style>

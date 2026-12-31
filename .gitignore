@@ -7,3 +7,8 @@ dist/
 .env.*
 !.env.example
 .claude/
+
+# Working files, not part of the website
+client-video/
+design-options/
+docs/

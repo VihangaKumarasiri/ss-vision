@@ -1,6 +1,7 @@
 ---
 // Projects in a row you can swipe, drag or step through.
 import Pic from './Pic.astro';
+import Sample from './Sample.astro';
 import { image, projects } from '../lib';
 import services from '../content/services.json';
 const { heading, text } = Astro.props as { heading: string; text: string };
@@ -12,8 +13,8 @@ const kind = (s: string) => services.find((x) => x.slug === s)?.name;
     <div>
       <p class="lede">{text}</p>
       <div class="ctl">
-        <button type="button" data-by="-1" aria-label="Earlier designs"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M19 7H2M8 1 2 7l6 6" /></svg></button>
-        <button type="button" data-by="1" aria-label="More designs"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M1 7h17M12 1l6 6-6 6" /></svg></button>
+        <button type="button" data-by="-1" aria-label="Go back"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M19 7H2M8 1 2 7l6 6" /></svg></button>
+        <button type="button" data-by="1" aria-label="Go forward"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M1 7h17M12 1l6 6-6 6" /></svg></button>
         <a class="link" href="/projects/">See them all</a>
       </div>
     </div>
@@ -26,12 +27,13 @@ const kind = (s: string) => services.find((x) => x.slug === s)?.name;
           <a href={`/projects/${p.slug}/`} data-grow draggable="false">
             <div class="open"><div class="in-pic" data-pic><Pic name={p.photos[0].file} alt={p.photos[0].alt} sizes="(min-width: 900px) 760px, 90vw" draggable="false" /></div></div>
             <h3>{p.name}</h3>
-            <p>{p.sample ? `${kind(p.service)}, 3D visual` : [kind(p.service), p.town].filter(Boolean).join(', ')}</p>
+            <p>{[kind(p.service), p.town ?? (p.sample && '3D visual')].filter(Boolean).join(', ')}</p>
           </a>
         </li>
       );
     })}
   </ul>
+  <div class="wrap"><Sample text="Sample projects with stock photos. These are not our own jobs." /></div>
 </section>
 <script>
   const rail = document.querySelector<HTMLElement>('[data-rail]')!, row = rail.querySelector('ul')!;
@@ -58,6 +60,7 @@ const kind = (s: string) => services.find((x) => x.slug === s)?.name;
 <style>
   .rail { overflow: hidden; }
   .top { display: grid; gap: 14px; margin-bottom: clamp(28px, 3.5vw, 56px); }
+  .rail :global(.visual) { margin-top: 28px; }
   .ctl { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
   .ctl .link { margin-left: 12px; }
   .ctl button { width: 52px; height: 52px; display: grid; place-items: center; border: 1px solid #8a9298; border-radius: 50%; background: none; cursor: pointer; transition: background-color .25s, color .25s, opacity .25s; }

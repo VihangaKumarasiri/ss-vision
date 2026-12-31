@@ -3,6 +3,8 @@ import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Lead from '../components/Lead.astro';
 import Pic from '../components/Pic.astro';
+import Ongoing from '../components/Ongoing.astro';
+import Quality from '../components/Quality.astro';
 import Quote from '../components/Quote.astro';
 import { image } from '../lib';
 import copy from '../content/buildings.json';
@@ -17,6 +19,8 @@ const og = await getImage({ src: image('n_flats.jpg'), format: 'jpg', width: 120
       <ul>{copy.parts.map((p) => <li><h2><a href={`/services/${p.slug}/`}>{p.name}</a></h2><p>{p.text}</p></li>)}</ul>
     </div>
   </div>
+  <Ongoing />
+  <Quality />
   <section class="send section" aria-labelledby="send-h">
     <div class="wrap">
       <h2 id="send-h" data-rise>{copy.send.heading}</h2>

@@ -12,7 +12,9 @@
   --haze: #c2c9cd;
   --line: #d5dadc;
   --lamp: #f5c988;
-  --lamp-press: #ffdcab;
+  /* The headline's gold as polished brass: every main button */
+  --brass: linear-gradient(105deg, #efc78c, #e6b672 45%, #d59c56 85%, #e2ae69);
+  --brass-rim: inset 0 1px 0 rgb(255 240 214 / .6), inset 0 -1px 0 rgb(122 74 24 / .35), 0 10px 26px -12px rgb(176 112 44 / .75);
   --bronze: #82521c;
   --pad: 20px;
   --gap: clamp(88px, 10.5vw, 168px);
@@ -56,40 +58,41 @@ ul, ol { padding: 0; list-style: none; }
 .skip { position: absolute; left: 12px; top: -90px; z-index: 50; background: #fff; color: var(--ink); padding: 12px 16px; border-radius: 12px; }
 .skip:focus { top: 12px; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 12px 28px; border: 1px solid transparent; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; transition: background-color .25s, color .25s, border-color .25s, transform .25s var(--ease); }
-.btn:hover { background: #343b41; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 12px 28px; border: 1px solid transparent; border-radius: 99px; background: var(--brass) 0 0 / 135% 100% border-box; box-shadow: var(--brass-rim); color: var(--ink); font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; transition: background-position .5s var(--ease), background-color .25s, color .25s, border-color .25s, transform .25s var(--ease); }
+.btn:hover { background-position: 100% 0; }
 .btn:active { transform: scale(.97); }
-.dark .btn, .btn.lamp { background: var(--lamp); color: var(--ink); }
-.dark .btn:hover, .btn.lamp:hover { background: var(--lamp-press); }
-.btn.line, .dark .btn.line { background: none; border-color: currentColor; color: inherit; }
+.btn.line, .dark .btn.line { background: none; box-shadow: none; border-color: currentColor; color: inherit; }
 .btn.line:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
 .dark .btn.line:hover { background: #fff; border-color: #fff; color: var(--ink); }
-.dark .btn.glass, .btn.glass { background: rgb(20 23 26 / .42); color: #fff; }
-.dark .btn.glass:hover, .btn.glass:hover { background: rgb(20 23 26 / .62); }
+.dark .btn.glass, .btn.glass { background: linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / .01) 55%), rgb(var(--hue) / calc(var(--tint) + var(--thick))); color: #fff; }
+.dark .btn.glass:hover, .btn.glass:hover { --tint: .5; }
 .link { display: inline-block; padding-block: 10px; font-weight: 600; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color .2s; }
 .link:hover { text-decoration-color: currentColor; }
 .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 
-/* Liquid glass, only for things that sit on top of a picture.
+/* Liquid glass, for things that sit on top of the page. Clear smoked glass over pictures and dark parts,
+   bright glass with dark words over white parts (motion in Base.astro swaps them).
    The lens (bent edges) is added by motion.ts where the browser can do it. */
 .glass {
-  --tint: .46;
+  --hue: 42 57 72; --tint: .34; --thick: 0; --dim: .76;
+  --rim: inset 0 1px 1px rgb(255 255 255 / .5), inset 0 -1px 1px rgb(255 255 255 / .18), inset 0 0 14px rgb(255 255 255 / .1);
   position: relative; isolation: isolate; color: #fff; border: 0;
-  background: rgb(20 23 26 / var(--tint));
-  -webkit-backdrop-filter: blur(14px) saturate(1.7); backdrop-filter: var(--lens, ) blur(var(--frost, 14px)) saturate(1.7);
-  box-shadow: 0 10px 34px rgb(0 0 0 / .22), inset 0 1px 1px rgb(255 255 255 / .42), inset 0 -1px 1px rgb(255 255 255 / .14), inset 0 0 14px rgb(255 255 255 / .08);
+  background: linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / .01) 55%), rgb(var(--hue) / calc(var(--tint) + var(--thick)));
+  -webkit-backdrop-filter: blur(16px) saturate(1.7) brightness(var(--dim)); backdrop-filter: var(--lens, ) blur(var(--frost, 16px)) saturate(1.7) brightness(var(--dim));
+  box-shadow: 0 10px 34px rgb(0 0 0 / .16), var(--rim);
 }
-.moving .glass { backdrop-filter: blur(10px) saturate(1.7); }
+.glass.bright { --hue: 250 252 252; --tint: .62; --dim: 1.05; --rim: inset 0 1px 1px #fff, inset 0 0 0 1px rgb(20 23 26 / .1); color: var(--ink); box-shadow: 0 8px 28px rgb(20 40 56 / .12), var(--rim); }
+.bar.bright { --tint: .86; }
+.glass.bright:focus-visible, .glass.bright :focus-visible { outline-color: var(--bronze); }
+.moving .glass { backdrop-filter: blur(10px) saturate(1.7) brightness(var(--dim)); }
 /* Blurring a moving picture is the slowest thing on a page. Touch screens and slow computers get
-   the same glass without the blur, a little darker so the words stay clear. */
-@media (hover: none), (max-width: 899px) {
-  .glass, .dark .btn.glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgb(20 23 26 / calc(var(--tint) + .2)); box-shadow: inset 0 1px 1px rgb(255 255 255 / .42), inset 0 -1px 1px rgb(255 255 255 / .14); }
-}
-.lite .glass, .lite .dark .btn.glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgb(20 23 26 / calc(var(--tint) + .2)); box-shadow: inset 0 1px 1px rgb(255 255 255 / .42), inset 0 -1px 1px rgb(255 255 255 / .14); }
+   the same glass without the blur, a little thicker so the words stay clear. */
+@media (hover: none), (max-width: 899px) { .glass { --thick: .32; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.lite .glass { --thick: .32; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .lite.moves .open img, .lite.moves a:hover .open.in img { transform: none; transition: none; }
 .lite::view-transition-group(*), .lite::view-transition-old(root), .lite::view-transition-new(root) { animation-duration: .4s; }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { --tint: .84; } }
-@media (prefers-reduced-transparency: reduce) { .glass { --tint: .94; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { --thick: .3; } }
+@media (prefers-reduced-transparency: reduce) { .glass { --hue: 30 38 46; --tint: .94; --thick: 0; -webkit-backdrop-filter: none; backdrop-filter: none; } .glass.bright { --hue: 255 255 255; } }
 
 /* Missing or unconfirmed facts. Only shown while the site is in development. */
 .todo { background: #ffe14d; color: #221c00; padding: 1px 7px; border-radius: 4px; font: 500 .875rem/1.5 'Mona Sans', sans-serif; letter-spacing: 0; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
@@ -120,6 +123,9 @@ ul, ol { padding: 0; list-style: none; }
 ::view-transition-group(*) { animation-duration: .75s; animation-timing-function: var(--gate); }
 ::view-transition-old(root) { animation: recede .75s var(--gate) both; }
 ::view-transition-new(root) { animation: part .75s var(--gate) both; mix-blend-mode: normal; }
+/* Sorting the projects moves only the cards, not the whole page */
+.sorting::view-transition-old(root) { display: none; }
+.sorting::view-transition-new(root) { animation: none; }
 .pic-morph::view-transition-old(root) { animation: fade-out .3s both; }
 .pic-morph::view-transition-new(root) { animation: fade-in .45s .15s both; }
 ::view-transition-old(lead), ::view-transition-new(lead) { height: 100%; width: 100%; object-fit: cover; }
